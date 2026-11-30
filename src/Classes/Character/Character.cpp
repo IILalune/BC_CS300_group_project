@@ -153,7 +153,7 @@ int Character::getDefense() const {
 
 
 bool Character::equipItem(int inventoryPosition) {
-    if (inventoryPosition < 1 || inventoryPosition > gearInventory.getCapacity()) {
+    if (inventoryPosition < 1 || inventoryPosition > gearInventory.getItemCount()) {
         return false;
     }
 
@@ -166,10 +166,9 @@ bool Character::equipItem(int inventoryPosition) {
     EquipmentSlot targetSlot;
     switch (newItem -> getItemType()) {
         case ItemType::Weapon: targetSlot = Weapon_Slot; break;
-        case ItemType::Armor: targetSlot = Armor_Slot; break; 
-        // TODO, ask Jason to implement 
-        // case ItemType:: Boots: targetSlot = Boot_Slot; break;
-        // chase ItemType:: Charm: targetSlot = Charm_Slot; break;
+        case ItemType::Armor: targetSlot = Armor_Slot; break;
+        case ItemType::Boots: targetSlot = Boots_Slot; break;
+        case ItemType::Charm: targetSlot = Charm_Slot; break;
         case ItemType::Consumable: return false;
         default: return false;
     }
