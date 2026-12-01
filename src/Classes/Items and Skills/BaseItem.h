@@ -8,7 +8,7 @@
 #ifndef ITEM_INTERFACE_H_
 #define ITEM_INTERFACE_H_
 
-#include "Classes/Items and Skills/BaseItem/ItemType.h"
+#include "Classes/Items and Skills/ItemType.h"
 
 #include <string>
 

@@ -2,7 +2,7 @@
  * 
  */
 
-#include "Classes/Items and Skills/BaseItem/BaseItem.h"
+#include "Classes/Items and Skills/BaseItem.h"
 
 BaseItem::BaseItem(int itemId, 
                    const std::string& name,

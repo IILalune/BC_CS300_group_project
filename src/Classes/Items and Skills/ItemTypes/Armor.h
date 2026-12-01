@@ -5,7 +5,7 @@
 #ifndef ARMOR_
 #define ARMOR_
 
-#include "Classes/Items and Skills/BaseItem/BaseItem.h"
+#include "Classes/Items and Skills/BaseItem.h"
 
 /**
  * Could manipulate the extra values to provide buffs to the character using them.

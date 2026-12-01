@@ -2,7 +2,7 @@
  * 
  */
 
-#include "Classes/Items and Skills/BaseItem/ItemId.h"
+#include "Classes/Items and Skills/ItemId.h"
 #include "Classes/Items and Skills/ItemTypes/Weapon.h"
 #include "Classes/Items and Skills/ItemTypes/Armor.h"
 #include "Classes/Items and Skills/ItemTypes/Consumable.h"

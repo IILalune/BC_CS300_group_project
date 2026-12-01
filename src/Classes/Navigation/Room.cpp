@@ -3,7 +3,7 @@
 #include <ostream>
 
 #include "../Character/Monster.h"
-#include "../Items and Skills/BaseItem/ItemId.h"
+#include "../Items and Skills/ItemId.h"
 
 Room::Room(int id, RoomType kind, const std::string& text)
     : roomID(id),
