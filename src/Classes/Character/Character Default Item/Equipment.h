@@ -3,8 +3,8 @@
 #ifndef EQUIPMENT_H
 #define EQUIPMENT_H
 
-#include "../../Items and Skills/ItemType.h"
-#include "../../Items and Skills/BaseItem.h"
+#include "../../Items and Skills/BaseItem/ItemType.h"
+#include "../../Items and Skills/BaseItem/BaseItem.h"
 
 
 enum EquipmentSlot { 

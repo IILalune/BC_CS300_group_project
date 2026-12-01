@@ -3,14 +3,20 @@
 #define MAIN_CHARACTER_H
 
 #include <string>
+#include <iosfwd>
 #include <vector>
 
 #include "Character Default Item/Dice.h"
+#include "../Items and Skills/Skill/Skill.h"
+#include "Character Default Item/CharacterEffect.h"
 #include "Character Default Item/Equipment.h"
 #include "Character Default Item/Inventory.h"
 #include "BaseItem.h"
 
 class DungeonMap;
+class BaseSkill;
+class Room;
+enum class BattleResult;
 
 class Character {
     public:
@@ -26,7 +32,11 @@ class Character {
         void defend(); 
         bool isAlive();
         // std::vector<int> showStats(); TODO after
-        // int castSkill();  TODO after other tests
+        bool useSkill(SkillId skill, Character& target);
+        int getSkillLevel(SkillId skill) const;
+        bool increaseSkillLevel(SkillId skill);
+        void showSkillLevels(std::ostream& out) const;
+        bool addSkillPoints(int points);
         
         // Inventory actions and affects:
         bool addItem(BaseItem* item);
@@ -52,6 +62,7 @@ class Character {
         int getMaxHealth() const;
         int getMinPhysicalAttack() const ;
         int getMaxPhysicalAttack() const;
+        int getMagicAttack() const;
         int getMana() const;
         int getMaxMana() const;
         int getDefense() const;
@@ -68,6 +79,16 @@ class Character {
         explicit Character(StartingStats stats);
     
     private:
+        friend class BaseSkill;
+        friend BattleResult RunBattle(Character& player, Room& room,
+                                      std::istream& input, std::ostream& out);
+
+        void addEffect(const ElementalEffect& effect);
+        bool upgradeEffect(const ElementalEffect& effect);
+        void updateEffects(ElementalType type);
+        bool consumeEffect(ElementalType type);
+        bool spendMana(int amount);
+
     /** Field*/
         std::string Name;
         int Level;
@@ -85,6 +106,8 @@ class Character {
         int Defense;    
         
         // Character default objects:
+        Skill skills;
+        CharacterEffect activeEffects;
         Dice dice;
         Inventory gearInventory{10};
         Inventory consumableInventory{5};

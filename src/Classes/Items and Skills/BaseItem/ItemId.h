@@ -5,7 +5,7 @@
 #ifndef ITEM_ID_
 #define ITEM_ID_
 
-#include "Classes/Items and Skills/BaseItem.h"
+#include "Classes/Items and Skills/BaseItem/BaseItem.h"
 
 #include <string>
 #include <vector>

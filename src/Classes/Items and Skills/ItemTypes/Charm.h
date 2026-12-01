@@ -5,7 +5,7 @@
 #ifndef CHARM_
 #define CHARM_
 
-#include "Classes/Items and Skills/BaseItem.h"
+#include "Classes/Items and Skills/BaseItem/BaseItem.h"
 
 /**
  * Could manipulate the extra values to provide buffs to the character using them.
