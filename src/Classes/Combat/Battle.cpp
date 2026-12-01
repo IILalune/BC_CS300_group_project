@@ -125,6 +125,15 @@ BattleResult RunBattle(Character& player, Room& room, std::istream& input,
       }
       // One completed player action uses one turn of each active Air buff.
       player.updateEffects(ElementalType::AIR);
+      if (enemy->getHealth() > 0) {
+        const int beforeBurn = enemy->getHealth();
+        enemy->updateEffects(ElementalType::FIRE);
+        if (enemy->getHealth() < beforeBurn) {
+          out << enemy->getName() << " takes " << beforeBurn - enemy->getHealth()
+              << " Fire damage (HP " << beforeBurn << " -> "
+              << enemy->getHealth() << ").\n";
+        }
+      }
       enemy->updateEffects(ElementalType::WATER);
       enemy->updateEffects(ElementalType::LIGHTNING);
       // A surviving monster counters. The next monster waits for a new turn.

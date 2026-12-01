@@ -16,7 +16,8 @@ bool IceSkill::useSkill(Character& caster, Character& target) const {
     }
 
     int attackReduction = 5 + getLevel() * 5;
-    int damage = caster.getMagicAttack() + 10 + getLevel() * 10;
+    int bonusDamage = 5 + getLevel() * 15;
+    int damage = caster.getMagicAttack() + bonusDamage;
     addEffect(target, ElementalEffect(ElementalType::ICE, attackReduction, getLevel(), 1));
     spendMana(caster, getManaCost());
     target.takeDamage(damage);

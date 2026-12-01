@@ -18,6 +18,6 @@ bool EarthSkill::useSkill(Character& caster, Character& target) const {
     int bonusDamage = 20;
     if (getLevel() == 2) bonusDamage = 35;
     if (getLevel() == 3) bonusDamage = 45;
-    target.takeDamage(caster.getMagicAttack() + bonusDamage);
+    target.takeDamage(caster.getMaxPhysicalAttack() + bonusDamage);
     return true;
 }

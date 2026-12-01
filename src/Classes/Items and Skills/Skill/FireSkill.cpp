@@ -16,10 +16,8 @@ bool FireSkill::useSkill(Character& caster, Character& target) const {
     }
 
     ElementalEffect burn = ElementalEffect::createFire(getLevel());
-    // A higher-level cast upgrades one burn. Other casts add a separate burn.
-    if (!upgradeEffect(target, burn)) {
-        addEffect(target, burn);
-    }
+    // Every cast adds its own independently timed burn.
+    addEffect(target, burn);
     spendMana(caster, getManaCost());
     target.takeDamage(magicDamage);
     return true;

@@ -50,7 +50,7 @@ bool Skill::use(SkillId skill, Character& caster, Character& target) const {
     switch (skill) {
         case SkillId::Fire: return FireSkill("Fire", level, 10, 15).useSkill(caster, target);
         case SkillId::Air: return AirSkill("Air", level, 10).useSkill(caster, target);
-        case SkillId::Earth: return EarthSkill("Earth", level, 20).useSkill(caster, target);
+        case SkillId::Earth: return EarthSkill("Earth", level, 30).useSkill(caster, target);
         case SkillId::Water: return WaterSkill("Water", level, 5).useSkill(caster, target);
         case SkillId::Lightning: return LightningSkill("Lightning", level, 15, 20).useSkill(caster, target);
         case SkillId::Ice: return IceSkill("Ice", level, 30).useSkill(caster, target);

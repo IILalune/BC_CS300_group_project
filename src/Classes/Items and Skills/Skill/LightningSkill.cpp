@@ -20,8 +20,7 @@ bool LightningSkill::useSkill(Character& caster, Character& target) const {
     int fireDamage = getLevel() == 1 ? 4 : getLevel() == 2 ? 6 : 9;
     int armorReduction = 2 + getLevel() * 2;
 
-    // The first Fire tick happens now. The second remains on the target.
-    addEffect(target, ElementalEffect(ElementalType::FIRE, fireDamage, getLevel(), 1));
+    // Lightning deals its single Fire tick immediately.
     addEffect(target, ElementalEffect(ElementalType::LIGHTNING, armorReduction, getLevel(), 2));
     spendMana(caster, getManaCost());
     target.takeDamage(magicDamage + fireDamage);
