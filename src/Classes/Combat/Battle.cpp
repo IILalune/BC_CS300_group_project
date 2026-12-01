@@ -123,9 +123,14 @@ BattleResult RunBattle(Character& player, Room& room, std::istream& input,
         out << "\nBattle paused in room #" << roomID << ".\n";
         return BattleResult::InputClosed;
       }
+      // One completed player action uses one turn of each active Air buff.
+      player.updateEffects(ElementalType::AIR);
+      enemy->updateEffects(ElementalType::WATER);
+      enemy->updateEffects(ElementalType::LIGHTNING);
       // A surviving monster counters. The next monster waits for a new turn.
       if (enemy->getHealth() > 0) {
         strike(*enemy, player, enemy->attackStyle(), out);
+        enemy->updateEffects(ElementalType::ICE);
       }
       ++round;
     }

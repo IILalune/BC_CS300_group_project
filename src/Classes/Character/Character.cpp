@@ -3,6 +3,9 @@
 #include "Character.h"
 #include "DungeonMap.h"
 
+
+#include <algorithm>
+#include <limits>
 #include <utility>
 
 Character::Character(std::string name)
@@ -12,7 +15,7 @@ Character::Character(std::string name)
 Character::Character(StartingStats stats)
     : Name(std::move(stats.name)),
       Level(1),
-      levelPoint(0),
+      levelPoint(2),
       minPhysicalAttack(stats.minPhysicalAttack),
       maxPhysicalAttack(stats.maxPhysicalAttack),
       criticalScalePoint(2),
@@ -30,16 +33,23 @@ bool Character::move(DungeonMap& dungeon, int roomId) {
 }
 
 bool Character::physicalAttack(Character& target) {
-    if (target.getHealth() == 0) { return false;}
+    if (target.getHealth() <= 0) { return false;}
 
     const int* result = dice.rollDice();
     int damageDice = result[0];
     int attackRange = (maxPhysicalAttack - minPhysicalAttack) * (damageDice - 1) / 5;  
-    int attackOutput =  minPhysicalAttack + attackRange;
+    int attackOutput = minPhysicalAttack + attackRange;
     
-    if (result[2] == 1) { attackOutput *= criticalScalePoint;}
+    attackOutput = std::max(0, attackOutput - activeEffects.getTotalPower(ElementalType::ICE));
+
+    if (result[2] == 1) {
+        attackOutput = static_cast<int>(attackOutput * criticalScalePoint *
+                                        activeEffects.getAirMultiplier());
+    }
+    attackOutput += activeEffects.getTotalPower(ElementalType::EARTH);
+    while (activeEffects.consumeEffect(ElementalType::EARTH)) {}
     
-    target.takeDamage(attackOutput + equipment.getPhysicalAttackBonus());
+    target.takeDamage(std::max(0, attackOutput + equipment.getPhysicalAttackBonus() - target.getDefense()));
     return true;
 }
 
@@ -48,6 +58,65 @@ bool Character::magicalAttack(Character& target) {
     
     target.takeDamage(magicAttack + equipment.getMagicAttackBonus());
     return true;
+}
+
+int Character::getSkillLevel(SkillId skill) const {
+    return skills.getLevel(skill);
+}
+
+bool Character::increaseSkillLevel(SkillId skill) {
+    int currentSkillLevel = skills.getLevel(skill);
+    if (levelPoint <= 0 ||
+        (currentSkillLevel == 1 && Level < 4) ||
+        (currentSkillLevel == 2 && Level < 7) ||
+        !skills.upgrade(skill)) {
+        return false;
+    }
+    --levelPoint;
+    return true;
+}
+
+bool Character::addSkillPoints(int points) {
+    if (points <= 0 || points > std::numeric_limits<int>::max() - levelPoint) {
+        return false;
+    }
+    levelPoint += points;
+    return true;
+}
+
+bool Character::useSkill(SkillId skill, Character& target) {
+    return skills.use(skill, *this, target);
+}
+
+void Character::showSkillLevels(std::ostream& out) const {
+    skills.showLevels(out);
+}
+
+bool Character::spendMana(int amount) {
+    if (amount < 0 || Mana < amount) {
+        return false;
+    }
+    Mana -= amount;
+    return true;
+}
+
+void Character::addEffect(const ElementalEffect& effect) {
+    activeEffects.addEffect(effect);
+}
+
+bool Character::upgradeEffect(const ElementalEffect& effect) {
+    return activeEffects.upgradeEffect(effect);
+}
+
+void Character::updateEffects(ElementalType type) {
+    if (type == ElementalType::FIRE) {
+        takeDamage(activeEffects.getTotalPower(type));
+    }
+    activeEffects.updateEffects(type);
+}
+
+bool Character::consumeEffect(ElementalType type) {
+    return activeEffects.consumeEffect(type);
 }
 
 void Character::takeDamage(int damageTaken) {
@@ -132,11 +201,17 @@ int Character::getMaxHealth() const {
 }
 
 int Character::getMinPhysicalAttack() const {
-    return minPhysicalAttack + equipment.getPhysicalAttackBonus();
+    return std::max(0, minPhysicalAttack - activeEffects.getTotalPower(ElementalType::ICE))
+           + equipment.getPhysicalAttackBonus();
 }
 
 int Character::getMaxPhysicalAttack() const {
-    return maxPhysicalAttack + equipment.getPhysicalAttackBonus();
+    return std::max(0, maxPhysicalAttack - activeEffects.getTotalPower(ElementalType::ICE))
+           + equipment.getPhysicalAttackBonus();
+}
+
+int Character::getMagicAttack() const {
+    return magicAttack + equipment.getMagicAttackBonus();
 }
 
 int Character::getMana() const {
@@ -148,7 +223,8 @@ int Character::getMaxMana() const {
 }
 
 int Character::getDefense() const {
-    return Defense + equipment.getPhysicalDefenseBonus();
+    return std::max(0, Defense + equipment.getPhysicalDefenseBonus() -
+                       activeEffects.getTotalPower(ElementalType::LIGHTNING));
 }
 
 
