@@ -1,4 +1,6 @@
-/** @file Game.cpp */
+/** 
+ * @file Game.cpp 
+ */
 
 #include "Game.h"
 
@@ -10,40 +12,11 @@
 
 Game::Game(std::mt19937 engine) : rng(std::move(engine)) {}
 
-bool Game::readLine(std::string& line) {
-    if (std::getline(std::cin, line)) {
-        return true;
-    }
-    return false;
-}
-
-bool Game::askNumber(const std::string& question, int& number) {
-    std::string line;
-    while (true) {
-        std::cout << question << " (b to cancel) " << std::flush;
-        if (!std::getline(std::cin, line)) {
-            return false;  //Input ended
-        }
-        if (line == "b") {
-            return false;  //Cancelled
-        }
-
-        //will ask again if not just a number
-        std::istringstream answer(line);
-        char leftover;
-        if ((answer >> number) && !(answer >> leftover)) {
-            return true;
-        }
-        std::cout << "Please enter a number.\n";
-    }
-}
-
 std::string Game::askName() {
     std::cout << "Name your hero: " << std::flush;
     std::string name;
-    if (!readLine(name)) {
-        return "";  // Input ended, so run() quits.
-    }
+    std::getline(std::cin, name);
+
     if (name.empty()) {
         return "Hero";
     }
@@ -52,30 +25,29 @@ std::string Game::askName() {
 
 GameResult Game::run() {
     std::cout << " --- Dungeon Game --- \n";
+
+    //make player character
     const std::string name = askName();
-    if (name.empty()) {
-        std::cout << "\nFarewell.\n";
-        return GameResult::Quit;
-    }
     player = std::make_unique<Character>(name);
 
     std::cout << "\n" << player->getName() << " descends into the dungeon.\n";
-    exploration = std::make_unique<Exploration>(GenerateFloor(rng, std::cout), *player);
-    inventory = std::make_unique<InventoryMenu>(*player);
-    menus.push(Menu::Main);
+
+    exploration = std::make_unique<Exploration>(GenerateFloor(rng, std::cout), *player);  //build dungeon
+    menuTree = std::make_unique<MenuTree>(*exploration, *player);  //build menu tree
+    menus.push(menuTree->tree.getRoot());  //start the menu stack
     std::cout << "Slay the dragon to win. Enter h for help.\n";
 
     playing = true;
     std::string line;
     while (playing) {
-        //prompt names the current menu once the player is inside one.
+        //shows current menu title (besides main menu)
         std::cout << "\n";
-        if (menus.peek() != Menu::Main) {
-            std::cout << menuTitle(menus.peek()) << " ";
+        if (currentMenu() != &menuTree->main) {
+            std::cout << currentMenu()->title() << " ";
         }
         std::cout << "> " << std::flush;
 
-        if (!readLine(line)) {
+        if (!std::getline(std::cin, line)) {
             std::cout << "\nFarewell.\n";
             return GameResult::Quit;
         }
@@ -99,44 +71,29 @@ void Game::processLine(const std::string& line) {
         return;
     }
 
-    // The top of the stack is the menu the player is in.
-    bool known;
-    if (menus.peek() == Menu::Main) {
-        known = processMainMenuCommand(action);
-    } else {
-        known = inventory->processCommand(action, menus);
+    //key to open a menu
+    const TreeNode<MenuEntry>* submenu = findSubmenu(*menus.peek(), action);
+    if (submenu) {
+        menus.push(submenu);
+        currentMenu()->show();
+        return;
     }
-    if (!known) {
-        std::cout << "Unknown command. Enter h for help.\n";
+
+    //go back a menu with b. does nothign in main menu
+    if (action == "b" && menus.getCurrentSize() > 1) {
+        menus.pop();
+        currentMenu()->show();
+        return;
     }
+
+    if (!currentMenu()->processCommand(action)) {
+        std::cout << "Unkown command. Enter h for help.\n";
+    }
+    endIfOver(menuTree->main.getOutcome());
 }
 
-bool Game::processMainMenuCommand(const std::string& action) {
-    if (action == "l") {
-        exploration->look();
-    } else if (action == "r") {
-        exploration->routes();
-    } else if (action == "g") {
-        int room;
-        if (askNumber("Which room?", room)) {
-            endIfOver(exploration->go(room));
-        }
-    } else if (action == "b") {
-        endIfOver(exploration->back());
-    } else if (action == "o") {
-        exploration->openChest();
-    } else if (action == "t") {
-        exploration->takeLoot();
-    } else if (action == "s") {
-        inventory->printStats();
-    } else if (action == "i") {
-        inventory->open(Menu::Inventory, menus);
-    } else if (action == "h") {
-        printHelp();
-    } else {
-        return false;
-    }
-    return true;
+Menu* Game::currentMenu() const {
+    return menus.peek()->getItem().menu;
 }
 
 void Game::endIfOver(Outcome outcome) {
@@ -151,18 +108,4 @@ void Game::endIfOver(Outcome outcome) {
 void Game::finish(GameResult how) {
     result = how;
     playing = false;
-}
-
-void Game::printHelp() const {
-    std::cout << "Main commands:\n"
-           "  l          look at the current room\n"
-           "  r          list routes from this room\n"
-           "  g          go to a room (enemies there start a battle)\n"
-           "  b          go back to the previous room\n"
-           "  o          open the treasure chest here\n"
-           "  t          take loot left in this room\n"
-           "  s          show your stats\n"
-           "  i          open Inventory\n"
-           "  h          show this help\n"
-           "  q, quit    quit the game\n";
 }
