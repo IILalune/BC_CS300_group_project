@@ -64,10 +64,13 @@ class Exploration {
      */
     void takeLoot();
 
+    // At a defeated boss, either descend with the same hero or finish the run.
+    Outcome leaveFloor(bool descend);
+
   private:
     /**
      * @brief shows the treasure hint, or starts battle if room has enemies
-     * @return Won if the boss fell, Lost if the hero fell, Quit if input ended mid-battle, otherwise Continue
+     * @return Lost if the hero fell, Quit if input ended mid-battle, otherwise Continue
      */
     Outcome arrive();
 

@@ -1,8 +1,7 @@
 /** @file ExplorationTest.cpp
  * @brief Calls Exploration directly and checks what it returns.
  *
- * These floors have no combat rooms: entering one starts a battle, which
- * reads the player's choices from std::cin.
+ * Combat reads the player's choices from std::cin.
  */
 
 #include <gtest/gtest.h>
@@ -10,10 +9,13 @@
 #include <iostream>
 #include <memory>
 #include <random>
+#include <sstream>
 #include <vector>
 
 #include "Classes/Character/Character.h"
 #include "Classes/Game/Exploration.h"
+#include "Classes/Game/Menus/MainMenu.h"
+#include "Classes/Items and Skills/ItemId.h"
 #include "Classes/Navigation/DungeonMap.h"
 
 namespace {
@@ -63,7 +65,7 @@ TEST(ExplorationTest, OpeningTheChestGivesLootOnce) {
 
     EXPECT_TRUE(dungeon.exploration->openChest());
     EXPECT_EQ(dungeon.hero.getConsumableItemCount(), 1);  // a potion
-    EXPECT_EQ(dungeon.hero.getGearItemCount(), 1);        // a sword or shield
+    EXPECT_EQ(dungeon.hero.getGearItemCount(), 1);
     EXPECT_FALSE(dungeon.exploration->openChest());       // already open
 }
 
@@ -73,4 +75,54 @@ TEST(ExplorationTest, NothingToOpenOrTakeAtTheEntrance) {
     dungeon.exploration->takeLoot();
     EXPECT_EQ(dungeon.hero.getGearItemCount(), 0);
     EXPECT_EQ(dungeon.hero.getConsumableItemCount(), 0);
+}
+
+TEST(ExplorationTest, StairsAreOptionalAndKeepTheHeroWhenReplacingTheFloor) {
+    std::ostringstream report;
+    auto floor = std::make_unique<DungeonMap>(report, std::mt19937(7));
+    floor->GenerateNewRoom(RoomType::Start, "Entrance");
+    floor->GenerateNewRoom(RoomType::Boss, "Dragon");
+    floor->ConnectBothRoom(1, 2);
+
+    Character hero("Bob");
+    ASSERT_TRUE(hero.addItem(ItemRegistry::inventoryItem(ItemId::PlateBoots)));
+    ASSERT_TRUE(hero.equipItem(1));
+    ASSERT_TRUE(hero.increaseSkillLevel(SkillId::Fire));
+    Character target("Target");
+    ASSERT_TRUE(hero.useSkill(SkillId::Fire, target));
+    const int mana = hero.getMana();
+    Exploration exploration(std::move(floor), hero);
+    MainMenu menu(exploration, hero);
+    EXPECT_TRUE(menu.processCommand("n"));
+    EXPECT_TRUE(menu.processCommand("finish"));
+    EXPECT_EQ(menu.getOutcome(), Outcome::Continue);
+
+    std::istringstream attacks("m\nm\nm\nm\n");
+    auto* previousInput = std::cin.rdbuf(attacks.rdbuf());
+    const auto afterBattle = exploration.go(2);
+    std::cin.rdbuf(previousInput);
+    ASSERT_EQ(afterBattle, Outcome::Continue);
+    ASSERT_EQ(hero.getConsumableItemCount(), 1);
+    const int health = hero.getHealth();
+    const int gear = hero.getGearItemCount();
+
+    // Walk away to collect missed rewards, then return to the unlocked stairs.
+    EXPECT_EQ(exploration.back(), Outcome::Continue);
+    EXPECT_EQ(exploration.leaveFloor(false), Outcome::Continue);
+    EXPECT_EQ(exploration.go(2), Outcome::Continue);
+    EXPECT_TRUE(menu.processCommand("finish"));
+    EXPECT_EQ(menu.getOutcome(), Outcome::Won);
+    EXPECT_TRUE(menu.processCommand("n"));
+    EXPECT_EQ(menu.getOutcome(), Outcome::Continue);
+
+    EXPECT_EQ(exploration.routes(), fromEntrance);
+    EXPECT_EQ(exploration.back(), Outcome::Continue);
+    EXPECT_NE(report.str().find("No previous room"), std::string::npos);
+    EXPECT_EQ(exploration.leaveFloor(false), Outcome::Continue);
+    EXPECT_EQ(hero.getHealth(), health);
+    EXPECT_EQ(hero.getMana(), mana);
+    EXPECT_EQ(hero.getDefense(), 5);
+    EXPECT_EQ(hero.getSkillLevel(SkillId::Fire), 1);
+    EXPECT_EQ(hero.getConsumableItemCount(), 1);
+    EXPECT_EQ(hero.getGearItemCount(), gear);
 }

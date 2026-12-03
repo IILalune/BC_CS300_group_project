@@ -10,16 +10,17 @@ The group game supplies its own entry point. Compile the `.cpp` files under `src
 2. Use `AvailableRoom()` to list exits and `player.move(*floor, roomID)` to enter a room. After travel, call `floor->FightCurrentRoom(player, input)`. It handles the enemy queue, the first victory and the drops. A safe or cleared room returns `NoEncounter`. On `Defeat`, end the run. On `InputClosed`, stop reading commands.
 3. During a fight the player can enter `p` for physical attack, `m` for magic or `i` to see the potion bag. Choose a numbered potion to drink it. Use `b` or `0` in the bag to return to the fight.
 4. The group's exploration menu can call `GoBack()` to retrace a step, `OpenCurrentTreasure(player)` to open a chest and `CollectCurrentLoot(player)` to pick up items still in the room.
+5. Defeating the dragon unlocks stairs in its room. You can keep exploring, enter `finish` there to end the adventure in victory, or enter `n` there to descend. Descending replaces the old floor and its uncollected loot. The same hero keeps their health, mana, skills, equipment and bags.
 
 ## Navigation and combat changes
 
 | File | What to review |
 |---|---|
-| [MapGenerator.cpp](src/Classes/Navigation/MapGenerator.cpp) and [header](src/Classes/Navigation/MapGenerator.h) | `GenerateFloor` builds a main path from the entrance to the dragon and adds branches ending in chests. It uses the map's existing breadth-first search to check that every room is reachable. |
+| [MapGenerator.cpp](src/Classes/Navigation/MapGenerator.cpp) and [header](src/Classes/Navigation/MapGenerator.h) | The first floor has 6–8 rooms between the entrance and dragon. Each floor has 1–3 branches of 2–3 rooms, with treasure possible on either route. Every descent increases both the main route length and the total room count. Breadth-first search verifies that every room is reachable. |
 | [DungeonMap.cpp](src/Classes/Navigation/DungeonMap.cpp) and [header](src/Classes/Navigation/DungeonMap.h) | `enterRoom` prepares the encounter and updates the backtracking stack. `FightCurrentRoom` calls the battle loop and records the first victory. `OpenCurrentTreasure` and `CollectCurrentLoot` use the current room's stored rewards. The existing linked lists store rooms and exits, and insertion sort orders the available exit IDs. |
-| [Room.cpp](src/Classes/Navigation/Room.cpp) and [header](src/Classes/Navigation/Room.h) | `prepareEncounter` queues 1–3 random goblins or wisps on first entry to a normal room, or one dragon in a boss room. `finishRoom` generates loot once. `collectLoot` keeps any items that the player's bag could not accept. |
+| [Room.cpp](src/Classes/Navigation/Room.cpp) and [header](src/Classes/Navigation/Room.h) | Normal rooms queue 1–3 goblins, wisps or cave shamans on first entry. Boss rooms hold one dragon. Each room rolls loot once and keeps items that do not fit in the player's bag. |
 | [Battle.cpp](src/Classes/Combat/Battle.cpp) and [header](src/Classes/Combat/Battle.h) | `RunBattle` fights only the front enemy in the course's FIFO queue. After a successful action, that enemy counters if it survived. A defeated enemy leaves the queue and the player goes first against the next one. Defeat ends the run. |
-| [Monster.cpp](src/Classes/Character/Monster.cpp) and [header](src/Classes/Character/Monster.h) | Defines the three encounter presets. Goblins use physical attacks. Wisps and the dragon use magic. |
+| [Monster.cpp](src/Classes/Character/Monster.cpp) and [header](src/Classes/Character/Monster.h) | A physical hit interrupts a shaman's chant. A dragon uses its claws and charges one breath at half health. A magic hit during the charge halves its breath damage. Each floor after the first adds 15% of base HP and 10% of base attack. |
 
 ## Changes to shared group code
 
@@ -39,11 +40,11 @@ The integration uses the existing `Inventory`, `Equipment` and `BaseItem` interf
 
 | First event | Health potion | Equipment |
 |---|---:|---:|
-| Normal room cleared | 20% | 5% |
+| Normal room cleared | 30% | 5% |
 | Boss defeated | 100% | 20% |
 | Treasure chest opened | 100% | 100% |
 
-Potion and equipment rolls are independent. Each room drops at most one of each. Equipment is an equal choice between an iron sword and an iron shield. The first clear or chest opening tries to put each item in its own bag. When a bag is full, the item stays in that room. After returning with space, call `CollectCurrentLoot(player)` to collect that item. Each room rolls its reward only once.
+Potion and equipment rolls are independent. Each room drops at most one of each. All 17 registered pieces of equipment are equally likely when equipment drops. The first clear or chest opening tries to put each item in its own bag. When a bag is full, the item stays in that room until collected or the player leaves the floor.
 
 ## Tests
 

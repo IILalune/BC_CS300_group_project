@@ -1,6 +1,8 @@
 #include "MapGenerator.h"
 
 #include <algorithm>
+#include <limits>
+#include <numeric>
 #include <stdexcept>
 #include <string>
 #include <vector>
@@ -19,50 +21,73 @@ void connect(DungeonMap& map, int from, int to) {
 }  // namespace
 
 std::unique_ptr<DungeonMap> GenerateFloor(std::mt19937& rng, std::ostream& report) {
-  auto floor = std::make_unique<DungeonMap>(report, std::mt19937(rng()));
+  return DungeonMap::generate(rng, report, 1, 0, 0);
+}
 
-  // Main route: entrance, three to six guard posts, then the dragon.
-  std::vector<int> mainRoute;
-  mainRoute.push_back(floor->GenerateNewRoom(RoomType::Start, "Dungeon entrance"));
-  const int combatCount = drawInt(rng, 3, 6);
-  for (int i = 1; i <= combatCount; ++i) {
-    const int room = floor->GenerateNewRoom(RoomType::Normal,
-                                            "Guard post " + std::to_string(i));
-    connect(*floor, mainRoute.back(), room);
-    mainRoute.push_back(room);
+std::unique_ptr<DungeonMap> DungeonMap::NextFloor() const {
+  const Room* room = CurrentRoom();
+  if (!room || room->getType() != RoomType::Boss || !room->isCleared()) return nullptr;
+
+  // Build separately so failed generation leaves this floor and its RNG intact.
+  auto rng = encounterRng;
+  return generate(rng, out, floorLevel + 1, mainRoomCount, GetRoomCount());
+}
+
+std::unique_ptr<DungeonMap> DungeonMap::generate(std::mt19937& rng, std::ostream& report,
+                                                int level, int previousMain, int previousTotal) {
+  const int branchCount = drawInt(rng, 1, 3);
+  std::vector<int> lengths(branchCount);
+  for (int& length : lengths) length = drawInt(rng, 2, 3);
+  const int sideRooms = std::accumulate(lengths.begin(), lengths.end(), 0);
+
+  // A shorter set of branches must not make the new floor smaller than the last one.
+  const long long baseLength = static_cast<long long>(level - 1) + drawInt(rng, 6, 8);
+  const long long mainLength = std::max({baseLength, previousMain + 1LL,
+                                        previousTotal + 1LL - sideRooms - 2});
+  if (mainLength + sideRooms + 2 >= std::numeric_limits<int>::max()) {
+    throw std::length_error("Floor exceeds the range of room IDs");
+  }
+
+  auto floor = std::make_unique<DungeonMap>(report, std::mt19937(rng()));
+  floor->floorLevel = level;
+  floor->mainRoomCount = static_cast<int>(mainLength);
+  const int mainRooms = floor->mainRoomCount;
+
+  // Assign the chests before building any passages. Every intermediate slot is eligible.
+  std::vector<RoomType> roomTypes(mainRooms + sideRooms, RoomType::Normal);
+  std::fill_n(roomTypes.begin(), branchCount, RoomType::Treasure);
+  std::shuffle(roomTypes.begin(), roomTypes.end(), rng);
+  auto addPassage = [&](int from, const std::string& name) {
+    const RoomType type = roomTypes.back();
+    roomTypes.pop_back();
+    const int room = floor->GenerateNewRoom(type, type == RoomType::Treasure ? name + " (vault)" : name);
+    connect(*floor, from, room);
+    return room;
+  };
+
+  std::vector<int> mainRoute{floor->GenerateNewRoom(RoomType::Start, "Dungeon entrance")};
+  for (int i = 1; i <= mainRooms; ++i) {
+    mainRoute.push_back(addPassage(mainRoute.back(), "Main passage " + std::to_string(i)));
   }
   const int boss = floor->GenerateNewRoom(RoomType::Boss, "The dragon's chamber");
   connect(*floor, mainRoute.back(), boss);
 
-  // Leave one guard post ahead of every fork so a branch can rejoin the main route.
-  std::vector<int> branchStarts;
-  for (int i = 1; i < combatCount; ++i) branchStarts.push_back(i);
-  std::shuffle(branchStarts.begin(), branchStarts.end(), rng);
-  const int branchCount = drawInt(rng, 1, std::min(3, combatCount - 1));
+  // Fork at distinct main rooms. Each branch can loop back to a later main room.
+  std::vector<int> starts(mainRooms - 1);
+  std::iota(starts.begin(), starts.end(), 1);
+  std::shuffle(starts.begin(), starts.end(), rng);
   std::bernoulli_distribution rejoin(0.5);
-  // Each branch starts at a distinct main-route index and ends at a treasure room.
   for (int i = 0; i < branchCount; ++i) {
-    const int start = branchStarts[i];
-    int previous = mainRoute[start];
-    const int length = drawInt(rng, 1, 3);
-    for (int step = 1; step <= length; ++step) {
-      int room;
-      if (step == length) {
-        room = floor->GenerateNewRoom(RoomType::Treasure, "Sealed vault " + std::to_string(i + 1));
-      } else {
-        const auto name = "Side passage " + std::to_string(i + 1) + "." + std::to_string(step);
-        room = floor->GenerateNewRoom(RoomType::Normal, name);
-      }
-      connect(*floor, previous, room);
-      previous = room;
+    const int start = starts[i];
+    int last = mainRoute[start];
+    for (int j = 1; j <= lengths[i]; ++j) {
+      last = addPassage(last, "Side passage " + std::to_string(i + 1) + "." + std::to_string(j));
     }
-    if (rejoin(rng)) connect(*floor, previous, mainRoute[drawInt(rng, start + 1, combatCount)]);
+    if (rejoin(rng)) connect(*floor, last, mainRoute[drawInt(rng, start + 1, mainRooms)]);
   }
 
-  if (!floor->AllRoomsConnected()) {
-    throw std::logic_error("Generated floor contains an unreachable room");
-  }
-  report << "Floor ready. All " << floor->GetRoomCount()
+  if (!floor->AllRoomsConnected()) throw std::logic_error("Generated an unreachable room");
+  report << "Floor " << level << " ready. All " << floor->GetRoomCount()
          << " rooms are reachable from the entrance.\n";
   floor->PrintCurrentRoom();
   return floor;
