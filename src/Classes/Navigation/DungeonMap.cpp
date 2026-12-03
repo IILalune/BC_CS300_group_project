@@ -1,5 +1,6 @@
 #include "DungeonMap.h"
 
+#include <algorithm>
 #include <queue>
 #include <stdexcept>
 #include <utility>
@@ -20,10 +21,16 @@ const Room* DungeonMap::GetRoom(int id) const {
   return findRoom(id).get();  // The list owns the room. Callers may inspect it.
 }
 
+std::shared_ptr<Room> DungeonMap::currentRoomForAction() const {
+  auto room = findRoom(currentRoomID);
+  if (!room) out << "No current room.\n";
+  return room;
+}
+
 int DungeonMap::GenerateNewRoom(RoomType type, const std::string& description) {
   const int id = rooms.getLength() + 1;
   auto room = std::make_shared<Room>(id, type, description);
-  if (currentRoomID == -1) room->prepareEncounter(encounterRng, out);
+  if (currentRoomID == -1) room->prepareEncounter(encounterRng, out, floorLevel);
   if (!rooms.insert(id, room))
     throw std::runtime_error("Room insertion failed");
   if (currentRoomID == -1) {
@@ -52,11 +59,7 @@ bool DungeonMap::ConnectBothRoom(int a, int b) {
 }
 
 void DungeonMap::PrintCurrentRoom() const {
-  const Room* room = CurrentRoom();
-  if (room)
-    room->printStatus(out);
-  else
-    out << "No current room.\n";
+  if (auto room = currentRoomForAction()) room->printStatus(out);
 }
 
 std::vector<int> DungeonMap::AvailableRoom() const {
@@ -68,18 +71,11 @@ std::vector<int> DungeonMap::AvailableRoom() const {
     for (int pos = 1; pos <= exits.getLength(); ++pos) {
       const int id = exits.getEntry(pos);
       const Room* target = GetRoom(id);
-      if (target && target->canEnter()) options.push_back(id);
+      if (target && target->canEnter()) {
+        // Insertion sort: insert each accessible exit into the already sorted prefix.
+        options.insert(std::lower_bound(options.begin(), options.end(), id), id);
+      }
     }
-  }
-  // Insertion sort shifts larger IDs right to make room for the next ID.
-  for (std::size_t i = 1; i < options.size(); ++i) {
-    const int next = options[i];
-    std::size_t pos = i;
-    while (pos > 0 && options[pos - 1] > next) {
-      options[pos] = options[pos - 1];
-      --pos;
-    }
-    options[pos] = next;
   }
   out << "Routes";
   if (canLeave) out << " from #" << currentRoomID;
@@ -104,7 +100,7 @@ std::shared_ptr<Room> DungeonMap::travelTarget(int id) const {
 
 void DungeonMap::enterRoom(const std::shared_ptr<Room>& target, bool backtracking) {
   const bool returning = target->visited;
-  target->prepareEncounter(encounterRng, out);
+  target->prepareEncounter(encounterRng, out, floorLevel);
   // A forward move saves the departure room. A return consumes that saved step.
   if (backtracking)
     history.pop();
@@ -136,14 +132,11 @@ bool DungeonMap::GoBack() {
 }
 
 BattleResult DungeonMap::FightCurrentRoom(Character& player, std::istream& input) {
-  auto room = findRoom(currentRoomID);
-  if (!room) {
-    out << "No current room.\n";
-    return BattleResult::NoEncounter;
-  }
+  auto room = currentRoomForAction();
+  if (!room) return BattleResult::NoEncounter;
   const BattleResult result = RunBattle(player, *room, input, out);
   // The battle advances the enemy queue. The map settles the room on victory.
-  if (result == BattleResult::Victory && ClearCurrentRoom()) {
+  if (result == BattleResult::Victory && room->clearEncounter(lootRng, out)) {
     out << "Victory in room #" << currentRoomID << ".\n";
     room->collectLoot(player, out);
   }
@@ -151,30 +144,26 @@ BattleResult DungeonMap::FightCurrentRoom(Character& player, std::istream& input
 }
 
 bool DungeonMap::ClearCurrentRoom() {
-  auto room = findRoom(currentRoomID);
-  if (room) return room->clearEncounter(lootRng, out);
-  out << "No current room.\n";
-  return false;
+  auto room = currentRoomForAction();
+  return room && room->clearEncounter(lootRng, out);
 }
 
 bool DungeonMap::OpenCurrentTreasure() {
-  auto room = findRoom(currentRoomID);
-  if (room) return room->openTreasure(lootRng, out);
-  out << "No current room.\n";
-  return false;
+  auto room = currentRoomForAction();
+  return room && room->openTreasure(lootRng, out);
 }
 
 bool DungeonMap::OpenCurrentTreasure(Character& player) {
-  if (!OpenCurrentTreasure()) return false;
-  findRoom(currentRoomID)->collectLoot(player, out);
+  auto room = currentRoomForAction();
+  if (!room || !room->openTreasure(lootRng, out)) return false;
+  room->collectLoot(player, out);
   return true;
 }
 
 void DungeonMap::CollectCurrentLoot(Character& player) {
-  auto room = findRoom(currentRoomID);
-  if (!room) {
-    out << "No current room.\n";
-  } else if (room->pendingLoot.empty()) {
+  auto room = currentRoomForAction();
+  if (!room) return;
+  if (room->pendingLoot.empty()) {
     out << "Room #" << currentRoomID << " has no loot to collect.\n";
   } else {
     room->collectLoot(player, out);

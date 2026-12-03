@@ -33,6 +33,8 @@ bool MainMenu::processCommand(const std::string& action) {
         exploration.openChest();
     } else if (action == "t") {
         exploration.takeLoot();
+    } else if (action == "n" || action == "finish") {
+        outcome = exploration.leaveFloor(action == "n");
     } else if (action == "s") {
         printStats(player);
     } else if (action == "h") {
@@ -55,6 +57,8 @@ void MainMenu::printHelp() const {
                  "  b          go back to the previous room\n"
                  "  o          open the treasure chest here\n"
                  "  t          take loot left in this room\n"
+                 "  n          descend from a cleared boss room to the next floor\n"
+                 "  finish     end the adventure in victory at the unlocked stairs\n"
                  "  s          show your stats\n"
                  "  i          open Inventory\n"
                  "  k          open Skills\n"

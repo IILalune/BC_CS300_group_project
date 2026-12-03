@@ -35,7 +35,7 @@ GameResult Game::run() {
     exploration = std::make_unique<Exploration>(GenerateFloor(rng, std::cout), *player);  //build dungeon
     menuTree = std::make_unique<MenuTree>(*exploration, *player);  //build menu tree
     menus.push(menuTree->tree.getRoot());  //start the menu stack
-    std::cout << "Slay the dragon to win. Enter h for help.\n";
+    std::cout << "Defeat each floor's dragon to unlock the stairs. Enter h for help.\n";
 
     playing = true;
     std::string line;

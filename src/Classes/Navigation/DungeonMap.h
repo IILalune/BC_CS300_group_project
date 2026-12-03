@@ -35,15 +35,23 @@ class DungeonMap {
   bool OpenCurrentTreasure(Character& player);
   void CollectCurrentLoot(Character& player);
   bool AllRoomsConnected() const;
+  // A cleared boss room opens the stairs. The caller owns the replacement floor.
+  std::unique_ptr<DungeonMap> NextFloor() const;
 
  private:
+  friend std::unique_ptr<DungeonMap> GenerateFloor(std::mt19937&, std::ostream&);
+  static std::unique_ptr<DungeonMap> generate(std::mt19937& rng, std::ostream& report,
+                                               int level, int previousMain, int previousTotal);
   std::shared_ptr<Room> findRoom(int id) const;
+  std::shared_ptr<Room> currentRoomForAction() const;
   std::shared_ptr<Room> travelTarget(int id) const;
   void enterRoom(const std::shared_ptr<Room>& target, bool backtracking);
 
   LinkedList<std::shared_ptr<Room>> rooms;
   std::stack<int> history;  // Tracks the route. Room state stays in rooms.
   int currentRoomID = -1;
+  int floorLevel = 1;
+  int mainRoomCount = 0;  // Intermediate rooms along the generated main route.
   std::ostream& out;
   std::mt19937 encounterRng;
   std::mt19937 lootRng;

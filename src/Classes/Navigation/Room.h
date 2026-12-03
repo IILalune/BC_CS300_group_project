@@ -41,7 +41,7 @@ class Room {
   // modules ask DungeonMap to record a victory or open a chest.
   friend class DungeonMap;
   bool isCombatRoom() const;
-  void prepareEncounter(std::mt19937& rng, std::ostream& out);
+  void prepareEncounter(std::mt19937& rng, std::ostream& out, int floorLevel);
   bool clearEncounter(std::mt19937& lootRng, std::ostream& out);
   bool openTreasure(std::mt19937& lootRng, std::ostream& out);
   void finishRoom(std::mt19937& lootRng, std::ostream& out);

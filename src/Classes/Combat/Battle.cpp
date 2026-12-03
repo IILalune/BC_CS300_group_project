@@ -4,6 +4,7 @@
 #include "../Navigation/Room.h"
 
 #include <istream>
+#include <optional>
 #include <ostream>
 #include <sstream>
 #include <string>
@@ -75,23 +76,23 @@ bool drinkPotion(Character& player, std::istream& input, std::ostream& out) {
 }
 
 // Attacking or drinking a potion spends the turn. Browsing the bag is free.
-bool takePlayerTurn(Character& player, Monster& enemy, std::istream& input,
-                    std::ostream& out) {
+std::optional<PlayerAction> takePlayerTurn(Character& player, Monster& enemy,
+                                           std::istream& input, std::ostream& out) {
   std::string choice;
   while (true) {
     out << "Choose [p]hysical, [m]agic, or [i]nventory: " << std::flush;
-    if (!readChoice(input, choice)) return false;
+    if (!readChoice(input, choice)) return std::nullopt;
     if (choice == "p" || choice == "P" || choice == "1") {
       strike(player, enemy, AttackStyle::Physical, out);
-      return true;
+      return PlayerAction::Physical;
     }
     if (choice == "m" || choice == "M" || choice == "2") {
       strike(player, enemy, AttackStyle::Magic, out);
-      return true;
+      return PlayerAction::Magic;
     }
     if (choice == "i" || choice == "I") {
-      if (drinkPotion(player, input, out)) return true;
-      if (!input) return false;
+      if (drinkPotion(player, input, out)) return PlayerAction::Potion;
+      if (!input) return std::nullopt;
     } else {
       out << "Invalid action. Enter p, m, or i.\n";
     }
@@ -119,7 +120,9 @@ BattleResult RunBattle(Character& player, Room& room, std::istream& input,
           << opponent << "/" << total << ": " << enemy->getName() << " ("
           << enemy->getHealth() << " HP). " << player.getName() << " has "
           << player.getHealth() << " HP.\n";
-      if (!takePlayerTurn(player, *enemy, input, out)) {
+      enemy->printBattleIntent(out);
+      const auto action = takePlayerTurn(player, *enemy, input, out);
+      if (!action) {
         out << "\nBattle paused in room #" << roomID << ".\n";
         return BattleResult::InputClosed;
       }
@@ -138,7 +141,7 @@ BattleResult RunBattle(Character& player, Room& room, std::istream& input,
       enemy->updateEffects(ElementalType::LIGHTNING);
       // A surviving monster counters. The next monster waits for a new turn.
       if (enemy->getHealth() > 0) {
-        strike(*enemy, player, enemy->attackStyle(), out);
+        enemy->counterAttack(player, *action, out);
         enemy->updateEffects(ElementalType::ICE);
       }
       ++round;

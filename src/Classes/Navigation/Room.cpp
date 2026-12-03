@@ -5,6 +5,28 @@
 #include "../Character/Monster.h"
 #include "../Items and Skills/ItemId.h"
 
+namespace {
+struct LootCatalog {
+  std::vector<int> consumables;
+  std::vector<int> equipment;
+
+  LootCatalog() {
+    for (int id = 0; id < ItemId::Count; ++id) {
+      const auto* item = ItemRegistry::inventoryItem(id);
+      if (item->getItemType() == ItemType::Consumable) consumables.push_back(id);
+      else if (item->isEquipable()) equipment.push_back(id);
+    }
+  }
+};
+
+int randomDrop(const std::vector<int>& items, std::mt19937& rng) {
+  if (items.empty()) return -1;
+  if (items.size() == 1) return items.front();
+  std::uniform_int_distribution<int> pick(0, static_cast<int>(items.size()) - 1);
+  return items[pick(rng)];
+}
+}  // namespace
+
 Room::Room(int id, RoomType kind, const std::string& text)
     : roomID(id),
       type(kind),
@@ -35,31 +57,26 @@ bool Room::removeDefeatedEnemy() {
   return true;
 }
 
-void Room::prepareEncounter(std::mt19937& rng, std::ostream& out) {
+void Room::prepareEncounter(std::mt19937& rng, std::ostream& out, int floorLevel) {
   if (!isCombatRoom() || encounterPrepared) return;
 
   // Create the whole group before adding anyone to the room.
-  const int maxEnemies = 3;
+  constexpr MonsterKind normalKinds[] = {
+    MonsterKind::Goblin, MonsterKind::Wisp, MonsterKind::CaveShaman
+  };
+  constexpr int maxEnemies = 3;
+  const bool boss = type == RoomType::Boss;
+  const int count = boss ? 1 : std::uniform_int_distribution<int>(1, maxEnemies)(rng);
+  std::uniform_int_distribution<int> pickKind(0, 2);
   std::shared_ptr<Monster> group[maxEnemies];
   std::string order;
-  int count = 1;
-  if (type == RoomType::Normal) {
-    std::uniform_int_distribution<int> rollCount(1, maxEnemies);
-    count = rollCount(rng);
-  }
-  std::bernoulli_distribution pickGoblin(0.5);
   for (int i = 0; i < count; ++i) {
-    MonsterKind kind = MonsterKind::Dragon;
-    if (type == RoomType::Normal) {
-      kind = pickGoblin(rng) ? MonsterKind::Goblin : MonsterKind::Wisp;
-    }
-    group[i] = std::make_shared<Monster>(kind);
-    if (i != 0) order += " -> ";
+    const auto kind = boss ? MonsterKind::Dragon : normalKinds[pickKind(rng)];
+    group[i] = std::make_shared<Monster>(kind, floorLevel);
+    if (i) order += " -> ";
     order += group[i]->getName();
   }
-  for (int i = 0; i < count; ++i) {
-    enemies.enqueue(group[i]);
-  }
+  for (int i = 0; i < count; ++i) enemies.enqueue(group[i]);
   encounterPrepared = true;
   out << "Encounter in room #" << roomID << " (in order): " << order << '\n';
 }
@@ -125,26 +142,18 @@ bool Room::openTreasure(std::mt19937& lootRng, std::ostream& out) {
 
 void Room::finishRoom(std::mt19937& lootRng, std::ostream& out) {
   // Both callers check cleared first, so returning to a room keeps the original drops.
-  int potionChance = 20;
-  int gearChance = 5;
-  if (type == RoomType::Boss) {
-    potionChance = 100;
-    gearChance = 20;
-  } else if (type == RoomType::Treasure) {
-    potionChance = 100;
-    gearChance = 100;
-  }
+  const int gearChance = type == RoomType::Normal ? 5 : 20;
 
   // One independent roll per category. Reserve before adding either drop.
   pendingLoot.reserve(2);
   std::uniform_int_distribution<int> percent(1, 100);
-  if (potionChance == 100 || percent(lootRng) <= potionChance) {
-    pendingLoot.push_back(ItemId::HealthPotion);
-  }
-  if (gearChance == 100 || percent(lootRng) <= gearChance) {
-    std::uniform_int_distribution<int> pickGear(0, 1);
-    pendingLoot.push_back(pickGear(lootRng) == 0 ? ItemId::IronSword : ItemId::IronShield);
-  }
+  static const LootCatalog catalog;
+  const bool consumableDropped = type != RoomType::Normal || percent(lootRng) <= 30;
+  const bool gearDropped = type == RoomType::Treasure || percent(lootRng) <= gearChance;
+  const int consumable = consumableDropped ? randomDrop(catalog.consumables, lootRng) : -1;
+  const int gear = gearDropped ? randomDrop(catalog.equipment, lootRng) : -1;
+  if (consumable >= 0) pendingLoot.push_back(consumable);
+  if (gear >= 0) pendingLoot.push_back(gear);
   cleared = true;
   out << "Room #" << roomID << " cleared. ";
   if (type == RoomType::Treasure) out << "Treasure chest opened.\n";
