@@ -8,7 +8,7 @@ The group game supplies its own entry point. Compile the `.cpp` files under `src
 
 1. Create the player and call `GenerateFloor(rng, report)`. Supply an output stream such as `std::cout` or a log file. The map writes room events, combat actions and pickup results to that stream.
 2. Use `AvailableRoom()` to list exits and `player.move(*floor, roomID)` to enter a room. After travel, call `floor->FightCurrentRoom(player, input)`. It handles the enemy queue, the first victory and the drops. A safe or cleared room returns `NoEncounter`. On `Defeat`, end the run. On `InputClosed`, stop reading commands.
-3. During a fight the player can enter `p` for physical attack, `m` for magic or `i` to see the potion bag. Choose a numbered potion to drink it. Use `b` or `0` in the bag to return to the fight.
+3. In the main menu, enter `k` and type an element's name to spend a skill point. A new hero has two points. In battle, enter `s` and the spell name to cast it. Both menus show mana costs. The regular `m` magic attack is free, `p` attacks physically, and `i` opens the potion bag. In the spell or potion prompt, `b` or `0` returns to the fight. Only a successful action spends a turn.
 4. The group's exploration menu can call `GoBack()` to retrace a step, `OpenCurrentTreasure(player)` to open a chest and `CollectCurrentLoot(player)` to pick up items still in the room.
 5. Defeating the dragon unlocks stairs in its room. You can keep exploring, enter `finish` there to end the adventure in victory, or enter `n` there to descend. Descending replaces the old floor and its uncollected loot. The same hero keeps their health, mana, skills, equipment and bags.
 
@@ -20,7 +20,9 @@ The group game supplies its own entry point. Compile the `.cpp` files under `src
 | [DungeonMap.cpp](src/Classes/Navigation/DungeonMap.cpp) and [header](src/Classes/Navigation/DungeonMap.h) | `enterRoom` prepares the encounter and updates the backtracking stack. `FightCurrentRoom` calls the battle loop and records the first victory. `OpenCurrentTreasure` and `CollectCurrentLoot` use the current room's stored rewards. The existing linked lists store rooms and exits, and insertion sort orders the available exit IDs. |
 | [Room.cpp](src/Classes/Navigation/Room.cpp) and [header](src/Classes/Navigation/Room.h) | Normal rooms queue 1–3 goblins, wisps or cave shamans on first entry. Boss rooms hold one dragon. Each room rolls loot once and keeps items that do not fit in the player's bag. |
 | [Battle.cpp](src/Classes/Combat/Battle.cpp) and [header](src/Classes/Combat/Battle.h) | `RunBattle` fights only the front enemy in the course's FIFO queue. After a successful action, that enemy counters if it survived. A defeated enemy leaves the queue and the player goes first against the next one. Defeat ends the run. |
-| [Monster.cpp](src/Classes/Character/Monster.cpp) and [header](src/Classes/Character/Monster.h) | A physical hit interrupts a shaman's chant. A dragon uses its claws and charges one breath at half health. A magic hit during the charge halves its breath damage. Each floor after the first adds 15% of base HP and 10% of base attack. |
+| [Monster.cpp](src/Classes/Character/Monster.cpp) and [header](src/Classes/Character/Monster.h) | A physical hit interrupts a shaman's chant. A dragon uses its claws and charges one fire breath at half health. A magic attack during the charge halves the initial hit. Either hit burns the hero for 5 HP after each of their next three combat actions. Each floor after the first adds 15% of base HP and 10% of base attack. |
+
+At one third of maximum HP or less, a surviving goblin can cast Earth, a wisp Ice, and a cave shaman Water. Each has enough mana for one cast, which uses its usual counterattack. A shaman finishes its announced chant or takes the interruption before it can cast Water on a regular turn. Player spells and the regular magic attack can both weaken a charging dragon's breath.
 
 ## Changes to shared group code
 
@@ -48,9 +50,9 @@ Potion and equipment rolls are independent. Each room drops at most one of each.
 
 ## Tests
 
-[Queue tests](test/ArrayQueueTest.cpp) cover FIFO order, wraparound, growth and reference release. [Battle tests](test/BattleTest.cpp) cover room entry, opponent order, boss victory, defeat and interrupted input. [Loot tests](test/LootTest.cpp) cover first rewards, repeat visits, full bags, potion healing and turn use.
+[Queue tests](test/ArrayQueueTest.cpp) cover FIFO order, wraparound, growth and reference release. [Battle tests](test/BattleTest.cpp) cover room entry, opponent order, boss victory, defeat and interrupted input. [Loot tests](test/LootTest.cpp) cover first rewards, repeat visits, full bags, potion healing and turn use. [Skill menu tests](test/SkillMenuTest.cpp) and [spell battle tests](test/SpellBattleTest.cpp) cover learning, mana costs, turn use and elemental effects.
 
-Google Test supplies the test program's `main()` through `gtest_main`. To run all three suites from the repository root in Bash with a C++20 compiler and Google Test installed:
+Google Test supplies the test program's `main()` through `gtest_main`. To run the full suite from the repository root in Bash with a C++20 compiler and Google Test installed:
 
 ```bash
 mkdir -p build
