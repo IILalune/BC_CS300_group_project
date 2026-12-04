@@ -10,14 +10,16 @@ BaseItem::BaseItem(int itemId,
                    int magicAttack,
                    int physicalDefense,
                    int magicDefense,
-                   int heal)
+                   int heal,
+                   int manaRestore)
                 :  itemId(itemId), 
                    name(name),
                    physicalAttack(physicalAttack),
                    magicAttack(magicAttack),
                    physicalDefense(physicalDefense),
                    magicDefense(magicDefense),
-                   heal(heal) {}
+                   heal(heal),
+                   manaRestore(manaRestore) {}
 
 
     //getters
@@ -48,6 +50,10 @@ BaseItem::BaseItem(int itemId,
 
     int BaseItem::getHeal() const {
         return heal;
+    }
+
+    int BaseItem::getManaRestore() const {
+        return manaRestore;
     }
 
 
@@ -86,6 +92,9 @@ BaseItem::BaseItem(int itemId,
         }
         if (heal != 0) {
             details += ". heal is " + std::to_string(heal);
+        }
+        if (manaRestore != 0) {
+            details += ". restores " + std::to_string(manaRestore) + " MP";
         }
 
         return details;

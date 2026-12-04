@@ -33,6 +33,13 @@ bool Skill::upgrade(SkillId skill) {
     return true;
 }
 
+bool Skill::areAllMaxed() const {
+    for (int level : levels) {
+        if (level < 3) return false;
+    }
+    return true;
+}
+
 
 void Skill::showLevels(std::ostream& out) const {
     out << "Fire: " << getLevel(SkillId::Fire) << "\n"

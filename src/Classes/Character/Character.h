@@ -41,6 +41,7 @@ class Character {
         int getExperiencePoints() const;
         int getExperienceForNextLevel() const;
         int gainExperience(int points);
+        bool isMaxLevel() const;
         
         // Inventory actions and affects:
         bool addItem(BaseItem* item);

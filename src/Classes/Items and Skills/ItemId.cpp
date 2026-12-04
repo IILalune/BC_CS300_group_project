@@ -39,10 +39,20 @@ void ItemRegistry::registerItems() {
     addItem(make_unique<Armor>      (SteelShield,       "Steel Shield",     0,              0,              7,          4,          0));
     addItem(make_unique<Armor>      (MirrorShield,      "Mirror Shield",    0,              0,              2,          5,          0));
     addItem(make_unique<Armor>      (MythrilShield,     "Mythril Shield",   0,              0,              4,          7,          0));
-    addItem(make_unique<Consumable> (HealthPotion,      "Health Potion",    0,              0,              0,          0,          5));
+    addItem(make_unique<Consumable> (HealthPotion,      "Health Potion",    0,              0,              0,          0,          25));
     addItem(make_unique<Boots>      (PlateBoots,        "Plate Boots",      0,              0,              5,          0,          0));
     addItem(make_unique<Charm>      (WardCharm,         "Ward Charm",       0,              0,              3,          3,          0));
     addItem(make_unique<Charm>      (StrengthCharm,     "Strength Charm",   5,              0,              3,          3,          0));
+    addItem(make_unique<Weapon>     (DragonboneGreatsword, "Dragonbone Greatsword", 15, 0, 0, 0, 0));
+    addItem(make_unique<Weapon>     (RunicBattleaxe,       "Runic Battleaxe",       12, 3, 0, 0, 0));
+    addItem(make_unique<Weapon>     (Spellblade,           "Spellblade",             8, 8, 0, 0, 0));
+    addItem(make_unique<Weapon>     (AstralStaff,          "Astral Staff",           1, 15, 0, 0, 0));
+    addItem(make_unique<Weapon>     (MoonWand,             "Moon Wand",              0, 12, 0, 0, 0));
+    addItem(make_unique<Armor>      (WarmageShield,        "Warmage Shield",         1, 2, 7, 8, 0));
+    addItem(make_unique<Boots>      (SageBoots,            "Sage Boots",             1, 2, 4, 3, 0));
+    addItem(make_unique<Charm>      (DualityCharm,         "Duality Charm",          2, 3, 2, 4, 0));
+    addItem(make_unique<Consumable> (ManaPotion,           "Mana Potion",            0, 0, 0, 0, 0, 25));
+    addItem(make_unique<Consumable> (GreaterRecoveryPotion,"Greater Recovery Potion",0, 0, 0, 0, 60, 35));
 
 
     if (itemCount() != Count) {
