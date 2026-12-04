@@ -1,7 +1,9 @@
 # BC_CS300_group_project
-This project is a text based dungeon crawler, which takes input from the user and 
-translates it into actions for the player. Each floor is randomly generated, and 
-upon entering rooms you will encounter enemies you must fight to make it to the end.
+This project is a text based CLI dungeon crawler game. Each floor is randomly generated, 
+and upon entering rooms you will encounter enemies you must fight to make it to the end.
+
+The project is part of the course work of CS300 Fall, at the Bellevue College taught 
+by Dr. Pedrito Maynard-Zhang.
 
 # A VERY BORING RPG - The game.
 by Junxuan Chen, Paul Hoang and Jason Kendall.
