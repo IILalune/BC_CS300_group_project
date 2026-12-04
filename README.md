@@ -4,8 +4,7 @@ translates it into actions for the player. Each floor is randomly generated, and
 upon entering rooms you will encounter enemies you must fight to make it to the end.
 
 # A VERY BORING RPG - The game.
-               by 
-Junxuan Chen, Paul Hoang, Jason Kendall
+by Junxuan Chen, Paul Hoang and Jason Kendall.
 
 # Installing from a fresh machine:
 
