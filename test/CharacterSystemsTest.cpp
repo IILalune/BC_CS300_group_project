@@ -5,9 +5,11 @@
 #include <stdexcept>
 
 #include "Classes/Character/Character.h"
+#include "Classes/Character/Monster.h"
 #include "Classes/Navigation/DungeonMap.h"
 #include "Classes/Items and Skills/ItemId.h"
 #include "Classes/Items and Skills/Skill/FireSkill.h"
+#include "Classes/Items and Skills/Skill/Skill.h"
 #include "Classes/Items and Skills/Skill/WaterSkill.h"
 
 TEST(CharacterInventoryTest, SeparatesGearAndConsumables) {
@@ -59,7 +61,7 @@ TEST(CharacterInventoryTest, PotionUseHealsAndConsumesOnlyOnSuccess) {
 
     player.takeDamage(20);
     EXPECT_TRUE(player.useConsumableItem(1));
-    EXPECT_EQ(player.getHealth(), 85);
+    EXPECT_EQ(player.getHealth(), 100);
     EXPECT_EQ(player.getConsumableItemCount(), 0);
 
     ASSERT_TRUE(player.addItem(potion));
@@ -165,7 +167,75 @@ TEST(CharacterStatusTest, XPThresholdsAndLevelUpStatsFollowProgression) {
     EXPECT_EQ(player.getMinPhysicalAttack(), 95);
     EXPECT_EQ(player.getMaxPhysicalAttack(), 135);
     EXPECT_EQ(player.getMagicAttack(), 47);
-    EXPECT_EQ(player.getLevelPoint(), 2); // XP levels do not spend skill points
+    EXPECT_EQ(player.getLevelPoint(), 13); // One new skill point for each of 11 levels.
+}
+
+TEST(CharacterStatusTest, LevelsGrantSkillPointsAndAllSkillsDefineMaxLevel) {
+    Character player("Hero");
+    EXPECT_FALSE(player.isMaxLevel());
+    EXPECT_EQ(player.getLevelPoint(), 2);
+
+    EXPECT_EQ(player.gainExperience(2730), 16); // Levels 2 through 17.
+    EXPECT_EQ(player.getLevel(), 17);
+    EXPECT_EQ(player.getLevelPoint(), 18);
+
+    for (const auto& spell : spellCatalog) {
+        for (int level = 0; level < 3; ++level) {
+            ASSERT_TRUE(player.increaseSkillLevel(spell.id));
+        }
+    }
+    EXPECT_EQ(player.getLevelPoint(), 0);
+    EXPECT_TRUE(player.isMaxLevel());
+    EXPECT_EQ(player.gainExperience(1000), 0);
+    EXPECT_EQ(player.getLevel(), 17);
+}
+
+TEST(CharacterInventoryTest, ManaAndGreaterPotionsRestoreBothResourcesAndRespectCaps) {
+    Character player("Hero");
+    Character target("Target");
+    ASSERT_TRUE(player.increaseSkillLevel(SkillId::Fire));
+    ASSERT_TRUE(player.useSkill(SkillId::Fire, target));
+    ASSERT_TRUE(player.addItem(ItemRegistry::inventoryItem(ItemId::ManaPotion)));
+    EXPECT_EQ(player.getHealth(), player.getMaxHealth());
+    EXPECT_EQ(player.getMana(), 40);
+    ASSERT_TRUE(player.useConsumableItem(1)); // Works at full HP because MP is missing.
+    EXPECT_EQ(player.getMana(), 50);
+
+    ASSERT_TRUE(player.increaseSkillLevel(SkillId::Earth));
+    ASSERT_TRUE(player.useSkill(SkillId::Earth, target));
+    player.takeDamage(80);
+    ASSERT_TRUE(player.addItem(ItemRegistry::inventoryItem(ItemId::GreaterRecoveryPotion)));
+    EXPECT_EQ(player.getHealth(), 20);
+    EXPECT_EQ(player.getMana(), 20);
+    ASSERT_TRUE(player.useConsumableItem(1));
+    EXPECT_EQ(player.getHealth(), 80);
+    EXPECT_EQ(player.getMana(), 50);
+}
+
+TEST(CharacterEquipmentTest, NewGearCatalogContainsEightStatUpgrades) {
+    const int newGear[] = {
+        ItemId::DragonboneGreatsword, ItemId::RunicBattleaxe, ItemId::Spellblade,
+        ItemId::AstralStaff, ItemId::MoonWand, ItemId::WarmageShield,
+        ItemId::SageBoots, ItemId::DualityCharm
+    };
+    for (int id : newGear) {
+        ASSERT_TRUE(ItemRegistry::inventoryItem(id)->isEquipable());
+        EXPECT_GT(ItemRegistry::inventoryItem(id)->getPhysicalAttack() +
+                  ItemRegistry::inventoryItem(id)->getMagicAttack(), 0);
+    }
+}
+
+TEST(CharacterStatusTest, EveryMonsterHasFloorScaledExperienceReward) {
+    const std::pair<MonsterKind, int> baseRewards[] = {
+        {MonsterKind::Goblin, 25}, {MonsterKind::Wisp, 30},
+        {MonsterKind::CaveShaman, 45}, {MonsterKind::Dragon, 100}
+    };
+    for (const auto& [kind, reward] : baseRewards) {
+        Monster firstFloor(kind, 1);
+        Monster secondFloor(kind, 2);
+        EXPECT_EQ(firstFloor.getExperienceReward(), reward);
+        EXPECT_EQ(secondFloor.getExperienceReward(), reward + (reward * 15 + 50) / 100);
+    }
 }
 
 TEST(CharacterStatusTest, CarriesExcessXPAcrossMultipleLevels) {
@@ -178,6 +248,16 @@ TEST(CharacterStatusTest, CarriesExcessXPAcrossMultipleLevels) {
     EXPECT_EQ(player.getMaxHealth(), 110);
     EXPECT_EQ(player.getMinPhysicalAttack(), 50);
     EXPECT_EQ(player.getMagicAttack(), 29);
+}
+
+TEST(CharacterStatusTest, XPRequirementsKeepRisingByFifteenAfterLevelEleven) {
+    Character player("Hero");
+    ASSERT_EQ(player.gainExperience(2730), 16);
+    ASSERT_EQ(player.getLevel(), 17);
+    EXPECT_EQ(player.getExperienceForNextLevel(), 285);
+    EXPECT_EQ(player.gainExperience(285), 1);
+    EXPECT_EQ(player.getLevel(), 18);
+    EXPECT_EQ(player.getExperienceForNextLevel(), 300);
 }
 
 TEST(CharacterExperienceTest, DefeatingBossAwardsXPAndLevelsThePlayerOnce) {

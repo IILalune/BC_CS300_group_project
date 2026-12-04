@@ -22,7 +22,7 @@ Monster::Monster(MonsterKind kind)
     : Monster(kind, 1) {}
 
 Monster::Monster(MonsterKind kind, int floorLevel)
-    : Character(scaledStats(kind, floorLevel)), kind(kind),
+    : Character(scaledStats(kind, floorLevel)), kind(kind), floorLevel(floorLevel),
       special(kind == MonsterKind::CaveShaman ? SpecialState::Chanting : SpecialState::Ready) {
     if (const auto* spell = lowHealthSpell(kind)) increaseSkillLevel(spell->id);
 }
@@ -127,10 +127,15 @@ void Monster::counterAttack(Character& player, PlayerAction action, std::ostream
 int Monster::getExperienceReward() const {
     // TODO: When new monsters or balance changes are added, review these XP
     // rewards and update the corresponding experience tests as needed.
+    int baseReward = 0;
     switch (kind) {
-        case MonsterKind::Goblin: return 25;
-        case MonsterKind::Wisp:   return 30;
-        case MonsterKind::Dragon: return 100;
+        case MonsterKind::Goblin: baseReward = 25; break;
+        case MonsterKind::Wisp: baseReward = 30; break;
+        case MonsterKind::CaveShaman: baseReward = 45; break;
+        case MonsterKind::Dragon: baseReward = 100; break;
     }
-    return 0;
+    const long long scaled = baseReward +
+        (1LL * baseReward * 15 * (floorLevel - 1) + 50) / 100;
+    return scaled > std::numeric_limits<int>::max()
+        ? std::numeric_limits<int>::max() : static_cast<int>(scaled);
 }

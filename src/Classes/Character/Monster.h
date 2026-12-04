@@ -22,6 +22,7 @@ private:
     static StartingStats scaledStats(MonsterKind kind, int floorLevel);
     enum class SpecialState { Ready, Chanting, ChargingBreath, BreathSpent };
     MonsterKind kind;
+    int floorLevel;
     SpecialState special;
 };
 

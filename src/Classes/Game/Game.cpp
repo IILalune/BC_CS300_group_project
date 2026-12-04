@@ -3,6 +3,7 @@
  */
 
 #include "Game.h"
+#include "../Items and Skills/ItemId.h"
 
 #include <iostream>
 #include <sstream>
@@ -29,8 +30,13 @@ GameResult Game::run() {
     //make player character
     const std::string name = askName();
     player = std::make_unique<Character>(name);
+    player->addItem(ItemRegistry::inventoryItem(ItemId::HealthPotion));
+    player->addItem(ItemRegistry::inventoryItem(ItemId::HealthPotion));
+    player->addItem(ItemRegistry::inventoryItem(ItemId::ManaPotion));
+    player->addItem(ItemRegistry::inventoryItem(ItemId::ManaPotion));
 
     std::cout << "\n" << player->getName() << " descends into the dungeon.\n";
+    std::cout << "Starting supplies: 2 Health Potions and 2 Mana Potions.\n";
 
     exploration = std::make_unique<Exploration>(GenerateFloor(rng, std::cout), *player);  //build dungeon
     menuTree = std::make_unique<MenuTree>(*exploration, *player);  //build menu tree

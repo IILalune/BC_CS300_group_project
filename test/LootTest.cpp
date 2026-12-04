@@ -47,7 +47,7 @@ TEST(LootTest, NormalVictoryRollsPotionAndGearIndependentlyAndOnlyOnce) {
         ASSERT_GE(gear, 0);
         ASSERT_LE(gear, 1);
         if (potions) {
-            EXPECT_EQ(player.getConsumableItem(1)->getItemId(), ItemId::HealthPotion);
+            EXPECT_EQ(player.getConsumableItem(1)->getItemType(), ItemType::Consumable);
         }
         if (gear) {
             EXPECT_TRUE(player.getGearItem(1)->isEquipable());
@@ -79,11 +79,11 @@ TEST(LootTest, OpeningAChestAwardsOnceEvenAfterLeavingAndReturning) {
     EXPECT_EQ(player.getGearItemCount(), 0);
     ASSERT_TRUE(map.OpenCurrentTreasure(player));
     ASSERT_EQ(player.getConsumableItemCount(), 1);
-    EXPECT_EQ(player.getConsumableItem(1)->getItemId(), ItemId::HealthPotion);
+    EXPECT_EQ(player.getConsumableItem(1)->getItemType(), ItemType::Consumable);
     ASSERT_EQ(player.getGearItemCount(), 1);
     EXPECT_TRUE(player.getGearItem(1)->isEquipable());
-    EXPECT_NE(report.str().find("dropped: Health Potion"), std::string::npos);
-    EXPECT_NE(report.str().find("Health Potion added to consumable bag"), std::string::npos);
+    EXPECT_NE(report.str().find(" dropped: "), std::string::npos);
+    EXPECT_NE(report.str().find(" added to consumable bag"), std::string::npos);
     const int potions = player.getConsumableItemCount();
     const int gear = player.getGearItemCount();
     EXPECT_FALSE(map.OpenCurrentTreasure(player));
@@ -106,7 +106,7 @@ TEST(LootTest, ChestsChooseUniformlyFromEveryRegisteredEquipmentItem) {
         map.GenerateNewRoom(RoomType::Treasure, "Vault");
         ASSERT_TRUE(map.OpenCurrentTreasure(player));
         ASSERT_EQ(player.getConsumableItemCount(), 1);
-        EXPECT_EQ(player.getConsumableItem(1)->getItemId(), ItemId::HealthPotion);
+        EXPECT_EQ(player.getConsumableItem(1)->getItemType(), ItemType::Consumable);
         ASSERT_EQ(player.getGearItemCount(), 1);
         ++gearCounts.at(player.getGearItem(1)->getItemId());
     }
@@ -116,12 +116,12 @@ TEST(LootTest, ChestsChooseUniformlyFromEveryRegisteredEquipmentItem) {
         SCOPED_TRACE(id);
         if (ItemRegistry::inventoryItem(id)->isEquipable()) {
             ++gearTypes;
-            EXPECT_NEAR(gearCounts[id] / double(trials), 1.0 / 17, 0.02);
+            EXPECT_NEAR(gearCounts[id] / double(trials), 1.0 / 25, 0.02);
         } else {
             EXPECT_EQ(gearCounts[id], 0);
         }
     }
-    EXPECT_EQ(gearTypes, 17);
+    EXPECT_EQ(gearTypes, 25);
 }
 
 TEST(LootTest, EarlyClearAndDefeatDoNotAwardLoot) {
@@ -157,7 +157,7 @@ TEST(LootTest, FullBagsLeaveBothBossDropsForSeparateRetriesInThatRoom) {
         map.GenerateNewRoom(RoomType::Boss, "Dragon den");
         ASSERT_EQ(finishEncounter(map, player), BattleResult::Victory);
         ASSERT_EQ(player.getConsumableItemCount(), 1);
-        EXPECT_EQ(player.getConsumableItem(1)->getItemId(), ItemId::HealthPotion);
+        EXPECT_EQ(player.getConsumableItem(1)->getItemType(), ItemType::Consumable);
         if (player.getGearItemCount() != 0) {
             ASSERT_EQ(player.getGearItemCount(), 1);
             EXPECT_TRUE(player.getGearItem(1)->isEquipable());
@@ -239,7 +239,7 @@ TEST(LootTest, DrinkingIsOneTurnAndOnlyTheLivingOpponentAttacks) {
     ASSERT_TRUE(player.addItem(ItemRegistry::inventoryItem(ItemId::HealthPotion)));
     ASSERT_EQ(fight(map, player, "i\n1\n"), BattleResult::InputClosed);
     EXPECT_EQ(player.getConsumableItemCount(), 0);
-    EXPECT_EQ(player.getHealth(), hurtHealth + 5 - dragon->getMinPhysicalAttack());
+    EXPECT_EQ(player.getHealth(), hurtHealth + 20 - dragon->getMinPhysicalAttack());
     EXPECT_EQ(dragon->getHealth(), dragonHealth);
     EXPECT_NE(report.str().find("Health Potion"), std::string::npos);
 }
