@@ -13,12 +13,9 @@ public:
     explicit Monster(MonsterKind kind);
     Monster(MonsterKind kind, int floorLevel);
     AttackStyle attackStyle() const;
-<<<<<<< HEAD
+    int getExperienceReward() const;
     void printBattleIntent(std::ostream& out) const;
     void counterAttack(Character& player, PlayerAction action, std::ostream& out);
-=======
-    int getExperienceReward() const;
->>>>>>> origin/character
 
 private:
     static StartingStats startingStats(MonsterKind kind);
