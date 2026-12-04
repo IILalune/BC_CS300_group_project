@@ -123,3 +123,14 @@ void Monster::counterAttack(Character& player, PlayerAction action, std::ostream
         << " for " << before - player.getHealth() << " damage (" << player.getName()
         << " HP " << before << " -> " << player.getHealth() << ").\n";
 }
+
+int Monster::getExperienceReward() const {
+    // TODO: When new monsters or balance changes are added, review these XP
+    // rewards and update the corresponding experience tests as needed.
+    switch (kind) {
+        case MonsterKind::Goblin: return 25;
+        case MonsterKind::Wisp:   return 30;
+        case MonsterKind::Dragon: return 100;
+    }
+    return 0;
+}

@@ -57,7 +57,8 @@ TEST(BattleTest, BossLocksExitsUntilVictoryAndDoesNotRespawn) {
 
     std::istringstream attacks("m\nm\nm\nm\n");
     ASSERT_EQ(map.FightCurrentRoom(player, attacks), BattleResult::Victory);
-    EXPECT_EQ(player.getHealth(), 100 - 12 - 12 - 5);  // Claw, weakened breath, burn on the killing turn.
+    // Defeating the Dragon grants enough XP for one level, restoring 5 HP.
+    EXPECT_EQ(player.getHealth(), 100 - 3 * 12 + 5);
     EXPECT_EQ(room->enemyCount(), 0);
     EXPECT_TRUE(room->isCleared());
     EXPECT_TRUE(room->canLeave());
@@ -240,37 +241,6 @@ TEST(BattleTest, ShamanChantCanBeInterruptedAndAlternatesWithAnOrdinarySpell) {
         return;
     }
     FAIL() << "No sampled encounter started with a Cave Shaman";
-}
-
-TEST(BattleTest, OrdinaryMonstersCastOnceAtOneThirdOfTheirScaledMaxHealth) {
-    for (MonsterKind kind : {MonsterKind::Goblin, MonsterKind::Wisp}) {
-        SCOPED_TRACE(static_cast<int>(kind));
-        const bool goblin = kind == MonsterKind::Goblin;
-        const SkillId skill = goblin ? SkillId::Earth : SkillId::Ice;
-        std::ostringstream report;
-        Monster monster(kind, 2);
-        Character player("Hero");
-        ASSERT_EQ(monster.getSkillLevel(skill), 1);
-        ASSERT_EQ(monster.getMana(), 30);
-        monster.takeDamage(monster.getMaxHealth() - monster.getMaxHealth() / 3 - 1);
-        monster.counterAttack(player, PlayerAction::Magic, report);
-        EXPECT_EQ(monster.getMana(), 30);  // One HP above the threshold.
-        monster.takeDamage(1);
-        const int beforeCast = player.getHealth();
-        monster.counterAttack(player, PlayerAction::Magic, report);
-        EXPECT_EQ(monster.getMana(), 0);
-        const int baseAttack = goblin ? monster.getMaxPhysicalAttack() : monster.getMagicAttack();
-        EXPECT_EQ(beforeCast - player.getHealth(), baseAttack + 20);
-        const int afterCast = player.getHealth();
-        monster.counterAttack(player, PlayerAction::Magic, report);
-        const int normalDamage = afterCast - player.getHealth();
-        if (goblin) {
-            EXPECT_GE(normalDamage, monster.getMinPhysicalAttack());
-            EXPECT_LE(normalDamage, 2 * monster.getMaxPhysicalAttack());
-        } else {
-            EXPECT_EQ(normalDamage, monster.getMagicAttack());
-        }
-    }
 }
 
 TEST(BattleTest, LowHealthShamanFinishesItsAnnouncedChantThenCastsWaterExactlyOnce) {

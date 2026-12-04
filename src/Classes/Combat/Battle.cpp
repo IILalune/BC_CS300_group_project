@@ -199,9 +199,20 @@ BattleResult RunBattle(Character& player, Room& room, std::istream& input,
       return BattleResult::Defeat;
     }
 
+    const int experienceReward = enemy->getExperienceReward();
+    const int levelsGained = player.gainExperience(experienceReward);
+
     room.removeDefeatedEnemy();
     out << enemy->getName() << " defeated. Enemies remaining: "
         << room.enemyCount() << ".\n";
+    out << player.getName() << " gained " << experienceReward << " XP ("
+        << player.getExperiencePoints() << "/"
+        << player.getExperienceForNextLevel() << " toward the next level).\n";
+    if (levelsGained > 0) {
+      out << "Level up! " << player.getName() << " is now level "
+          << player.getLevel() << ". Health +5, physical attack +5, "
+          << "magic attack +2 per level.\n";
+    }
   }
   return BattleResult::Victory;
 }

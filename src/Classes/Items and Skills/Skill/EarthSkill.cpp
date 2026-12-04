@@ -15,9 +15,16 @@ bool EarthSkill::useSkill(Character& caster, Character& target) const {
         return false;
     }
     spendMana(caster, getManaCost());
+    double multiplier = 1.5;
     int bonusDamage = 20;
-    if (getLevel() == 2) bonusDamage = 35;
-    if (getLevel() == 3) bonusDamage = 45;
-    target.takeDamage(caster.getMaxPhysicalAttack() + bonusDamage);
+    if (getLevel() == 2) {
+        multiplier = 2.0;
+        bonusDamage = 30;
+    } else if (getLevel() == 3) {
+        multiplier = 2.5;
+        bonusDamage = 40;
+    }
+    int damage = static_cast<int>(caster.getMagicAttack() * multiplier) + bonusDamage;
+    target.takeDamage(damage);
     return true;
 }
