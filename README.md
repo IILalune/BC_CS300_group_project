@@ -24,7 +24,7 @@ Junxuan Chen, Paul Hoang, Jason Kendall
         cmake -S . -B build
         cmake --build build
     
-    Game should be able to be ran by the run widget, or:
+    Game should be able to run with:
         ./build/cs300project
     
     Run tests:
