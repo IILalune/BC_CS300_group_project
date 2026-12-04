@@ -11,6 +11,7 @@ class Monster : public Character {
 public:
     explicit Monster(MonsterKind kind);
     AttackStyle attackStyle() const;
+    int getExperienceReward() const;
 
 private:
     static StartingStats startingStats(MonsterKind kind);

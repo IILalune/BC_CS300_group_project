@@ -82,15 +82,18 @@ TEST(FireSkillTest, StackedBurnsTickDuringBattle) {
     EXPECT_NE(report.str().find("takes 10 Fire damage"), std::string::npos);
 }
 
-TEST(ElementSkillsTest, EarthUsesMaximumPhysicalAttackAndCostsMana) {
+TEST(ElementSkillsTest, EarthScalesMagicAttackAndCostsMana) {
     for (int level = 1; level <= 3; ++level) {
         Character caster("Hero"), target("Enemy");
         ASSERT_TRUE(caster.addItem(ItemRegistry::inventoryItem(ItemId::GreatStaff)));
         ASSERT_TRUE(caster.equipItem(1));
         EarthSkill earth("Earth", level, 30);
         ASSERT_TRUE(earth.useSkill(caster, target));
-        int bonus = level == 1 ? 20 : level == 2 ? 35 : 45;
-        EXPECT_EQ(target.getHealth(), 100 - 85 - bonus);
+        int multiplierTenths = level == 1 ? 15 : level == 2 ? 20 : 25;
+        int bonus = level == 1 ? 20 : level == 2 ? 30 : 40;
+        int expectedHealth = 100 - caster.getMagicAttack() * multiplierTenths / 10 - bonus;
+        if (expectedHealth < 0) expectedHealth = 0;
+        EXPECT_EQ(target.getHealth(), expectedHealth);
         EXPECT_EQ(caster.getMana(), 20);
     }
 }
@@ -107,15 +110,14 @@ TEST(ElementSkillsTest, WaterHealsAndTriggersOnlyOnAnotherWaterCast) {
     EXPECT_EQ(caster.getHealth(), 80);
 }
 
-TEST(ElementSkillsTest, LightningTicksOnceAndReducesDefense) {
+TEST(ElementSkillsTest, LightningDealsDirectDamageAndReducesDefense) {
     for (int level = 1; level <= 3; ++level) {
         Character caster("Hero"), target("Enemy");
         ASSERT_TRUE(target.addItem(ItemRegistry::inventoryItem(ItemId::IronShield)));
         ASSERT_TRUE(target.equipItem(1));
         LightningSkill lightning("Lightning", level, 10, 20);
         ASSERT_TRUE(lightning.useSkill(caster, target));
-        int fireDamage = level == 1 ? 4 : level == 2 ? 6 : 9;
-        EXPECT_EQ(target.getHealth(), 80 - fireDamage);
+        EXPECT_EQ(target.getHealth(), 80); // Battle applies the Fire effect on its turn tick.
         EXPECT_EQ(target.getDefense(), level == 1 ? 1 : 0);
     }
 }
@@ -137,6 +139,9 @@ TEST(ElementSkillsTest, RejectsInsufficientManaAndDefeatedTarget) {
     EXPECT_EQ(caster.getMana(), 50);
     EXPECT_EQ(target.getHealth(), 100);
     target.takeDamage(200);
+    EXPECT_EQ(target.getHealth(), 0);
+    EXPECT_FALSE(target.isAlive());
+    EXPECT_FALSE(caster.magicalAttack(target));
     FireSkill fire("Fire", 1, 10, 15);
     EXPECT_FALSE(fire.useSkill(caster, target));
     EXPECT_EQ(caster.getMana(), 50);

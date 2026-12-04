@@ -5,6 +5,7 @@
 
 
 #include <algorithm>
+#include <iostream>
 #include <limits>
 #include <utility>
 
@@ -15,6 +16,7 @@ Character::Character(std::string name)
 Character::Character(StartingStats stats)
     : Name(std::move(stats.name)),
       Level(1),
+      experiencePoints(0),
       levelPoint(2),
       minPhysicalAttack(stats.minPhysicalAttack),
       maxPhysicalAttack(stats.maxPhysicalAttack),
@@ -54,7 +56,7 @@ bool Character::physicalAttack(Character& target) {
 }
 
 bool Character::magicalAttack(Character& target) {
-    if (target.Health == 0) { return false;}
+    if (target.getHealth() <= 0) { return false;}
     
     target.takeDamage(magicAttack + equipment.getMagicAttackBonus());
     return true;
@@ -84,11 +86,55 @@ bool Character::addSkillPoints(int points) {
     return true;
 }
 
+int Character::getExperiencePoints() const {
+    return experiencePoints;
+}
+
+int Character::getExperienceForNextLevel() const {
+    if (Level <= 1) {
+        return 100;
+    }
+    if (Level <= 4) {
+        return 100 + (Level - 1) * 5;
+    }
+    if (Level <= 9) {
+        return 115 + (Level - 4) * 10;
+    }
+    return 165 + (Level - 9) * 15;
+}
+
+int Character::gainExperience(int points) {
+    if (points <= 0 || points > std::numeric_limits<int>::max() - experiencePoints) {
+        return 0;
+    }
+
+    experiencePoints += points;
+    int levelsGained = 0;
+    while (experiencePoints >= getExperienceForNextLevel()) {
+        experiencePoints -= getExperienceForNextLevel();
+        ++Level;
+
+        // Each level gives a small stat increase and restores the added HP.
+        maxHealth += 5;
+        Health += 5;
+        minPhysicalAttack += 5;
+        maxPhysicalAttack += 5;
+        magicAttack += 2;
+        ++levelsGained;
+    }
+    return levelsGained;
+}
+
 bool Character::useSkill(SkillId skill, Character& target) {
     return skills.use(skill, *this, target);
 }
 
+void Character::showSkillLevels() const {
+    showSkillLevels(std::cout);
+}
+
 void Character::showSkillLevels(std::ostream& out) const {
+    out << "Current skill levels:\n";
     skills.showLevels(out);
 }
 
@@ -120,13 +166,12 @@ bool Character::consumeEffect(ElementalType type) {
 }
 
 void Character::takeDamage(int damageTaken) {
-    Health = Health - damageTaken; 
+    Health = std::max(0, Health - std::max(0, damageTaken));
 }
 
 
 bool Character::isAlive () {
-    if (Health == 0) {return false;}
-    return true;  
+    return Health > 0;
 }
 
 // Inventory

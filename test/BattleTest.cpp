@@ -55,7 +55,8 @@ TEST(BattleTest, BossLocksExitsUntilVictoryAndDoesNotRespawn) {
 
     std::istringstream attacks("m\nm\nm\nm\n");
     ASSERT_EQ(map.FightCurrentRoom(player, attacks), BattleResult::Victory);
-    EXPECT_EQ(player.getHealth(), 100 - 3 * 12);
+    // Defeating the Dragon grants enough XP for one level, restoring 5 HP.
+    EXPECT_EQ(player.getHealth(), 100 - 3 * 12 + 5);
     EXPECT_EQ(room->enemyCount(), 0);
     EXPECT_TRUE(room->isCleared());
     EXPECT_TRUE(room->canLeave());

@@ -94,7 +94,7 @@ TEST(LootTest, EarlyClearAndDefeatDoNotAwardLoot) {
     EXPECT_EQ(player.getGearItemCount(), 0);
     player.takeDamage(95);
     ASSERT_EQ(fight(map, player, "m\n"), BattleResult::Defeat);
-    EXPECT_LT(player.getHealth(), 0);
+    EXPECT_EQ(player.getHealth(), 0);
     EXPECT_FALSE(map.CurrentRoom()->isCleared());
     map.CollectCurrentLoot(player);
     EXPECT_EQ(player.getConsumableItemCount(), 0);

@@ -18,3 +18,14 @@ Character::StartingStats Monster::startingStats(MonsterKind kind) {
 AttackStyle Monster::attackStyle() const {
     return kind == MonsterKind::Goblin ? AttackStyle::Physical : AttackStyle::Magic;
 }
+
+int Monster::getExperienceReward() const {
+    // TODO: When new monsters or balance changes are added, review these XP
+    // rewards and update the corresponding experience tests as needed.
+    switch (kind) {
+        case MonsterKind::Goblin: return 25;
+        case MonsterKind::Wisp:   return 30;
+        case MonsterKind::Dragon: return 100;
+    }
+    return 0;
+}
