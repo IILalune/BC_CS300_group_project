@@ -13,56 +13,6 @@ const char* SkillMenu::title() const {
 }
 
 void SkillMenu::show() const {
-<<<<<<< HEAD
-    std::cout << "\nSkill points: " << player.getLevelPoint() << "\n";
-    player.showSkillLevels(std::cout);
-    std::cout << "Skills: type a skill's name to upgrade it, b back, h help\n";
-}
-
-bool SkillMenu::processCommand(const std::string& action) {
-    //help
-    if (action == "h") {
-        show();
-        return true;
-    }
-
-    //skill name upgrades it
-    if (action == "fire") {
-        upgradeSkill(SkillId::Fire, "Fire");
-    } else if (action == "air") {
-        upgradeSkill(SkillId::Air, "Air");
-    } else if (action == "earth") {
-        upgradeSkill(SkillId::Earth, "Earth");
-    } else if (action == "water") {
-        upgradeSkill(SkillId::Water, "Water");
-    } else if (action == "lightning") {
-        upgradeSkill(SkillId::Lightning, "Lightning");
-    } else if (action == "ice") {
-        upgradeSkill(SkillId::Ice, "Ice");
-    } else {
-        return false;
-    }
-    return true;
-}
-
-bool SkillMenu::upgradeSkill(SkillId skill, const std::string& skillName) {
-    if (player.increaseSkillLevel(skill)) {
-        std::cout << skillName << " is now level " << player.getSkillLevel(skill)
-                  << ". Skill points left: " << player.getLevelPoint() << ".\n";
-        return true;
-    }
-
-    //Character decides the rules. these only explain which one stopped it
-    if (player.getLevelPoint() <= 0) {
-        std::cout << "No skill points to spend.\n";
-    } else if (player.getSkillLevel(skill) >= 3) {
-        std::cout << skillName << " is already at its highest level.\n";
-    } else {
-        std::cout << skillName << " needs a higher character level first.\n";
-    }
-    return false;
-}
-=======
     std::cout << "\nSkill points: " << player.getLevelPoint()
               << " (hero level " << player.getLevel() << ")\n";
     for (const auto& spell : spellCatalog) {
@@ -94,4 +44,3 @@ bool SkillMenu::processCommand(const std::string& action) {
     }
     return true;
 }
->>>>>>> origin/feature/multi-floor-dungeon
