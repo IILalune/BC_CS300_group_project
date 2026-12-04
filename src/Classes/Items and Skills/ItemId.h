@@ -31,6 +31,16 @@ namespace ItemId {
         PlateBoots,
         WardCharm,
         StrengthCharm,
+        DragonboneGreatsword,
+        RunicBattleaxe,
+        Spellblade,
+        AstralStaff,
+        MoonWand,
+        WarmageShield,
+        SageBoots,
+        DualityCharm,
+        ManaPotion,
+        GreaterRecoveryPotion,
 
         Count //number of items
     };

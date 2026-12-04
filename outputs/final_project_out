@@ -1,0 +1,300 @@
+Script started on 2026-12-03 19:34:18-08:00 [COMMAND="./build/cs300project" TERM="xterm-256color" TTY="/dev/pts/3" COLUMNS="215" LINES="19"]
+ --- Dungeon Game --- 
+Name your hero: Bob
+
+Bob descends into the dungeon.
+Floor 1 ready. All 13 rooms are reachable from the entrance.
+Room #1 - Dungeon entrance. Safe entrance.
+Defeat each floor's dragon to unlock the stairs. Enter h for help.
+
+> h
+Main commands:
+  l          look at the current room
+  r          list routes from this room
+  g          go to a room (enemies there start a battle)
+  b          go back to the previous room
+  o          open the treasure chest here
+  t          take loot left in this room
+  n          descend from a cleared boss room to the next floor
+  finish     end the adventure in victory at the unlocked stairs
+  s          show your stats
+  i          open Inventory
+  k          open Skills
+  h          show this help
+  q, quit    quit the game
+
+> l
+Room #1 - Dungeon entrance. Safe entrance.
+
+> r
+Routes from #1
+  #2 - Main passage 1
+
+> g
+Which room? (b to cancel) 2
+Encounter in room #2 (in order): Wisp -> Wisp -> Wisp
+Entered room #2.
+Room #2 - Main passage 1. Enemies remain.
+
+-- Battle! --
+Room #2, round 1, opponent 1/3: Wisp (30 HP). Bob has 100 HP.
+Choose [p]hysical, [m]agic attack, [s]pell, or [i]nventory: p
+Bob uses a physical attack on Wisp for 72 damage (Wisp HP 30 -> -42).
+Wisp defeated. Enemies remaining: 2.
+Room #2, round 2, opponent 2/3: Wisp (30 HP). Bob has 100 HP.
+Choose [p]hysical, [m]agic attack, [s]pell, or [i]nventory: s
+Spells (50 MP):
+  Fire (10 MP) locked
+  Air (10 MP) locked
+  Earth (30 MP) locked
+  Water (5 MP) locked
+  Lightning (15 MP) locked
+  Ice (30 MP) locked
+Enter a spell name, or b to go back: fire
+Fire is locked. Use k in the main menu to learn it.
+Choose [p]hysical, [m]agic attack, [s]pell, or [i]nventory: m
+Bob uses a magic attack on Wisp for 25 damage (Wisp HP 30 -> 5).
+Wisp uses Ice on Bob for 26 damage (Bob HP 100 -> 74).
+Room #2, round 3, opponent 2/3: Wisp (5 HP). Bob has 74 HP.
+Choose [p]hysical, [m]agic attack, [s]pell, or [i]nventory: i
+No consumables in your bag.
+Choose [p]hysical, [m]agic attack, [s]pell, or [i]nventory: p
+Bob uses a physical attack on Wisp for 62 damage (Wisp HP 5 -> -57).
+Wisp defeated. Enemies remaining: 1.
+Room #2, round 4, opponent 3/3: Wisp (30 HP). Bob has 74 HP.
+Choose [p]hysical, [m]agic attack, [s]pell, or [i]nventory: p
+Bob uses a physical attack on Wisp for 56 damage (Wisp HP 30 -> -26).
+Wisp defeated. Enemies remaining: 0.
+Room #2 cleared. All enemies defeated.
+Room #2 dropped no loot.
+Victory in room #2.
+
+> h
+Main commands:
+  l          look at the current room
+  r          list routes from this room
+  g          go to a room (enemies there start a battle)
+  b          go back to the previous room
+  o          open the treasure chest here
+  t          take loot left in this room
+  n          descend from a cleared boss room to the next floor
+  finish     end the adventure in victory at the unlocked stairs
+  s          show your stats
+  i          open Inventory
+  k          open Skills
+  h          show this help
+  q, quit    quit the game
+
+> b
+Re-entered room #1.
+Room #1 - Dungeon entrance. Safe entrance.
+
+> g r
+Routes from #1
+  #2 - Main passage 1
+
+> g
+Which room? (b to cancel) 2
+Re-entered room #2.
+Room #2 - Main passage 1. Room cleared.
+
+> k
+
+Skill points: 2 (hero level 1)
+Fire: level 0/3, 10 MP to cast
+Air: level 0/3, 10 MP to cast
+Earth: level 0/3, 30 MP to cast
+Water: level 0/3, 5 MP to cast
+Lightning: level 0/3, 15 MP to cast
+Ice: level 0/3, 30 MP to cast
+Enter a skill name to learn or upgrade it for 1 skill point.
+Skill levels 2 and 3 require hero levels 4 and 7. Enter h for help or b to go back.
+
+Skills > ice
+Ice is now level 1. Skill points remaining: 1.
+
+Skills > fire
+Fire is now level 1. Skill points remaining: 0.
+
+Skills > b
+
+> r
+Routes from #2
+  #1 - Dungeon entrance
+  #3 - Main passage 2
+  #10 - Side passage 1.1 (vault)
+
+> g
+Which room? (b to cancel) 10
+Entered room #10.
+Room #10 - Side passage 1.1 (vault). Treasure chest sealed.
+A treasure chest sits here. Enter o to open it.
+
+> o
+Room #10 cleared. Treasure chest opened.
+Room #10 dropped: Health Potion.
+Room #10 dropped: Steel Shield.
+Room #10: Health Potion added to consumable bag.
+Room #10: Steel Shield added to gear bag.
+
+> i
+
+Bob (level 1)  HP 74/100  MP 50/50  ATK 40-80  DEF 0
+Gear bag: 1   Potions: 1
+Inventory: g gear, p potions, b back, h help
+
+Inventory > g
+
+Gear bag:
+  1. Steel Shield. physical defense is 7. magic defense is 4.
+Gear: e equip, u unequip, x drop, b back, h help
+
+Gear > e
+Equip which slot? (b to cancel) 1
+Equipped Steel Shield.
+
+Gear > b
+
+Bob (level 1)  HP 74/100  MP 50/50  ATK 40-80  DEF 7
+Gear bag: 0   Potions: 1
+Inventory: g gear, p potions, b back, h help
+
+Inventory > b
+
+> r
+Routes from #10
+  #2 - Main passage 1
+  #11 - Side passage 1.2
+
+> g
+Which room? (b to cancel) 11
+Encounter in room #11 (in order): Wisp
+Entered room #11.
+Room #11 - Side passage 1.2. Enemies remain.
+
+-- Battle! --
+Room #11, round 1, opponent 1/1: Wisp (30 HP). Bob has 74 HP.
+Choose [p]hysical, [m]agic attack, [s]pell, or [i]nventory: s
+Spells (50 MP):
+  Fire (10 MP) level 1
+  Air (10 MP) locked
+  Earth (30 MP) locked
+  Water (5 MP) locked
+  Lightning (15 MP) locked
+  Ice (30 MP) level 1
+Enter a spell name, or b to go back: ice
+Bob casts Ice on Wisp for 45 damage (MP 50 -> 20).
+Wisp defeated. Enemies remaining: 0.
+Room #11 cleared. All enemies defeated.
+Room #11 dropped no loot.
+Victory in room #11.
+
+> r
+Routes from #11
+  #8 - Main passage 7
+  #10 - Side passage 1.1 (vault)
+
+> g
+Which room? (b to cancel) 8
+Encounter in room #8 (in order): Wisp
+Entered room #8.
+Room #8 - Main passage 7. Enemies remain.
+
+-- Battle! --
+Room #8, round 1, opponent 1/1: Wisp (30 HP). Bob has 74 HP.
+Choose [p]hysical, [m]agic attack, [s]pell, or [i]nventory: s
+Spells (20 MP):
+  Fire (10 MP) level 1
+  Air (10 MP) locked
+  Earth (30 MP) locked
+  Water (5 MP) locked
+  Lightning (15 MP) locked
+  Ice (30 MP) level 1
+Enter a spell name, or b to go back: ice   air
+Air is locked. Use k in the main menu to learn it.
+Choose [p]hysical, [m]agic attack, [s]pell, or [i]nventory: fire
+Invalid action. Enter p, m, s, or i.
+Choose [p]hysical, [m]agic attack, [s]pell, or [i]nventory: s
+Spells (20 MP):
+  Fire (10 MP) level 1
+  Air (10 MP) locked
+  Earth (30 MP) locked
+  Water (5 MP) locked
+  Lightning (15 MP) locked
+  Ice (30 MP) level 1
+Enter a spell name, or b to go back: fire
+Bob casts Fire on Wisp for 15 damage (MP 20 -> 10).
+Wisp takes 5 Fire damage (HP 15 -> 10).
+Wisp uses Ice on Bob for 26 damage (Bob HP 74 -> 48).
+Room #8, round 2, opponent 1/1: Wisp (10 HP). Bob has 48 HP.
+Choose [p]hysical, [m]agic attack, [s]pell, or [i]nventory: p
+Bob uses a physical attack on Wisp for 30 damage (Wisp HP 10 -> -20).
+Wisp defeated. Enemies remaining: 0.
+Room #8 cleared. All enemies defeated.
+Room #8 dropped no loot.
+Victory in room #8.
+
+> h
+Main commands:
+  l          look at the current room
+  r          list routes from this room
+  g          go to a room (enemies there start a battle)
+  b          go back to the previous room
+  o          open the treasure chest here
+  t          take loot left in this room
+  n          descend from a cleared boss room to the next floor
+  finish     end the adventure in victory at the unlocked stairs
+  s          show your stats
+  i          open Inventory
+  k          open Skills
+  h          show this help
+  q, quit    quit the game
+
+> r
+Routes from #8
+  #7 - Main passage 6
+  #9 - The dragon's chamber
+  #11 - Side passage 1.2
+
+> g
+Which room? (b to cancel) 9
+Encounter in room #9 (in order): Dragon
+Entered room #9.
+Room #9 - The dragon's chamber. Boss encounter awaits.
+
+-- Battle! --
+Room #9, round 1, opponent 1/1: Dragon (100 HP). Bob has 48 HP.
+Choose [p]hysical, [m]agic attack, [s]pell, or [i]nventory: 1
+Bob uses a physical attack on Dragon for 40 damage (Dragon HP 100 -> 60).
+Dragon uses a claw attack on Bob for 5 damage (Bob HP 48 -> 43).
+Room #9, round 2, opponent 1/1: Dragon (60 HP). Bob has 43 HP.
+Choose [p]hysical, [m]agic attack, [s]pell, or [i]nventory: 1
+Bob uses a physical attack on Dragon for 80 damage (Dragon HP 60 -> -20).
+Dragon defeated. Enemies remaining: 0.
+Room #9 cleared. All enemies defeated.
+Room #9 dropped: Health Potion.
+Victory in room #9.
+Room #9: Health Potion added to consumable bag.
+
+The dragon is slain! Stairs unlocked. Enter n here to descend and leave this floor behind, or finish to end the adventure in victory. You can still explore this floor.
+
+> h
+Main commands:
+  l          look at the current room
+  r          list routes from this room
+  g          go to a room (enemies there start a battle)
+  b          go back to the previous room
+  o          open the treasure chest here
+  t          take loot left in this room
+  n          descend from a cleared boss room to the next floor
+  finish     end the adventure in victory at the unlocked stairs
+  s          show your stats
+  i          open Inventory
+  k          open Skills
+  h          show this help
+  q, quit    quit the game
+
+> finish
+Bob leaves the dungeon victorious.
+
+Script done on 2026-12-03 19:39:16-08:00 [COMMAND_EXIT_CODE="0"]

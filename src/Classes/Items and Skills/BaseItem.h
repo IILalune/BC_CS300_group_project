@@ -30,7 +30,8 @@ class BaseItem {
                     int magicAttack = 0,
                     int physicalDefense = 0,
                     int magicDefense = 0,
-                    int heal = 0);
+                    int heal = 0,
+                    int manaRestore = 0);
 
         /**
          * destructor
@@ -71,6 +72,7 @@ class BaseItem {
          * @return heal amount
          */
         int getHeal() const;
+        int getManaRestore() const;
 
 
     //These will change dependent on ItemType
@@ -114,6 +116,7 @@ class BaseItem {
             int             physicalDefense;
             int             magicDefense;
             int             heal;
+            int             manaRestore;
 
             std::string     itemDetails() const;
 

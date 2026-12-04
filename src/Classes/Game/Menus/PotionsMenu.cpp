@@ -37,20 +37,17 @@ bool PotionsMenu::drinkPotion(int slot) {
         return false;
     }
 
-    if (player.getHealth() >= player.getMaxHealth()) {
-        std::cout << "HP is full. Potion kept.\n";
-        return false;
-    }
-
     const std::string potName = player.getConsumableItem(slot)->getItemName();
     const int beforeHP = player.getHealth();
+    const int beforeMP = player.getMana();
     if (player.useConsumableItem(slot)) {
         std::cout << player.getName() << " used " << potName 
-                  << " (HP " << beforeHP << " now at " << player.getHealth() << ").\n";
+                  << " (HP " << beforeHP << " -> " << player.getHealth()
+                  << ", MP " << beforeMP << " -> " << player.getMana() << ").\n";
         return true;
     }
 
-    std::cout << "Cannot use " << potName << ".\n";
+    std::cout << "Cannot use " << potName << "; the matching stats are already full.\n";
     return false;
 }
 

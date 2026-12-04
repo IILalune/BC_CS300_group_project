@@ -1,6 +1,7 @@
 #include "Battle.h"
 
 #include "../Character/Monster.h"
+#include "../Items and Skills/Skill/Skill.h"
 #include "../Navigation/Room.h"
 
 #include <istream>
@@ -46,7 +47,7 @@ bool drinkPotion(Character& player, std::istream& input, std::ostream& out) {
   for (int slot = 1; slot <= count; ++slot) {
     const BaseItem* item = player.getConsumableItem(slot);
     out << "  " << slot << ". " << item->getItemName()
-        << " (heals " << item->getHeal() << " HP)\n";
+        << " (" << item->getHeal() << " HP, " << item->getManaRestore() << " MP)\n";
   }
   out << "Drink which potion? Enter a slot, or b to go back: " << std::flush;
   std::string choice;
@@ -60,27 +61,59 @@ bool drinkPotion(Character& player, std::istream& input, std::ostream& out) {
     out << "Invalid potion slot. Back to battle.\n";
     return false;
   }
-  const int before = player.getHealth();
-  if (before >= player.getMaxHealth()) {
-    out << "HP is full. Potion kept.\n";
-    return false;
-  }
+  const int beforeHP = player.getHealth();
+  const int beforeMP = player.getMana();
   const std::string name = player.getConsumableItem(slot)->getItemName();
   if (!player.useConsumableItem(slot)) {
     out << "Cannot use " << name << ".\n";
     return false;
   }
-  out << player.getName() << " used " << name << " (HP " << before << " -> "
-      << player.getHealth() << ").\n";
+  out << player.getName() << " used " << name << " (HP " << beforeHP << " -> "
+      << player.getHealth() << ", MP " << beforeMP << " -> " << player.getMana() << ").\n";
   return true;
 }
 
-// Attacking or drinking a potion spends the turn. Browsing the bag is free.
+bool castSpell(Character& player, Monster& enemy, std::istream& input, std::ostream& out) {
+  out << "Spells (" << player.getMana() << " MP):\n";
+  for (const auto& spell : spellCatalog) {
+    const int level = player.getSkillLevel(spell.id);
+    out << "  " << spell.name << " (" << spell.manaCost << " MP) ";
+    if (level > 0) out << "level " << level;
+    else out << "locked";
+    out << '\n';
+  }
+  out << "Enter a spell name, or b to go back: " << std::flush;
+  std::string choice;
+  if (!readChoice(input, choice) || choice == "b" || choice == "B" || choice == "0")
+    return false;
+  const auto* spell = findSpell(choice);
+  if (!spell) {
+    out << "Unknown spell.\n";
+    return false;
+  }
+  if (player.getSkillLevel(spell->id) == 0) {
+    out << spell->name << " is locked. Use k in the main menu to learn it.\n";
+    return false;
+  }
+  const int mana = player.getMana();
+  const int health = enemy.getHealth();
+  if (mana < spell->manaCost) {
+    out << "Not enough MP for " << spell->name << ".\n";
+    return false;
+  }
+  if (!player.useSkill(spell->id, enemy)) return false;
+  out << player.getName() << " casts " << spell->name << " on " << enemy.getName()
+      << " for " << health - enemy.getHealth() << " damage (MP " << mana
+      << " -> " << player.getMana() << ").\n";
+  return true;
+}
+
+// Only a successful attack, spell or potion advances the battle.
 std::optional<PlayerAction> takePlayerTurn(Character& player, Monster& enemy,
                                            std::istream& input, std::ostream& out) {
   std::string choice;
   while (true) {
-    out << "Choose [p]hysical, [m]agic, or [i]nventory: " << std::flush;
+    out << "Choose [p]hysical, [m]agic attack, [s]pell, or [i]nventory: " << std::flush;
     if (!readChoice(input, choice)) return std::nullopt;
     if (choice == "p" || choice == "P" || choice == "1") {
       strike(player, enemy, AttackStyle::Physical, out);
@@ -90,11 +123,14 @@ std::optional<PlayerAction> takePlayerTurn(Character& player, Monster& enemy,
       strike(player, enemy, AttackStyle::Magic, out);
       return PlayerAction::Magic;
     }
-    if (choice == "i" || choice == "I") {
+    if (choice == "s" || choice == "S") {
+      if (castSpell(player, enemy, input, out)) return PlayerAction::Magic;
+      if (!input) return std::nullopt;
+    } else if (choice == "i" || choice == "I") {
       if (drinkPotion(player, input, out)) return PlayerAction::Potion;
       if (!input) return std::nullopt;
     } else {
-      out << "Invalid action. Enter p, m, or i.\n";
+      out << "Invalid action. Enter p, m, s, or i.\n";
     }
   }
 }
@@ -108,6 +144,17 @@ BattleResult RunBattle(Character& player, Room& room, std::istream& input,
     out << "Room #" << roomID << " has no enemies to fight.\n";
     return BattleResult::NoEncounter;
   }
+
+  auto tickBurn = [&out](Character& target) {
+    const int before = target.getHealth();
+    if (before <= 0) return;
+    target.updateEffects(ElementalType::FIRE);
+    const int after = target.getHealth();
+    if (after < before) {
+      out << target.getName() << " takes " << before - after << " Fire damage (HP "
+          << before << " -> " << after << ").\n";
+    }
+  };
 
   int round = 1;
   // The room keeps the front monster in its queue until the player defeats it.
@@ -126,21 +173,17 @@ BattleResult RunBattle(Character& player, Room& room, std::istream& input,
         out << "\nBattle paused in room #" << roomID << ".\n";
         return BattleResult::InputClosed;
       }
-      // One completed player action uses one turn of each active Air buff.
+      // Resolve the player's existing effects before the monster can apply new ones.
       player.updateEffects(ElementalType::AIR);
-      if (enemy->getHealth() > 0) {
-        const int beforeBurn = enemy->getHealth();
-        enemy->updateEffects(ElementalType::FIRE);
-        if (enemy->getHealth() < beforeBurn) {
-          out << enemy->getName() << " takes " << beforeBurn - enemy->getHealth()
-              << " Fire damage (HP " << beforeBurn << " -> "
-              << enemy->getHealth() << ").\n";
-        }
-      }
+      player.updateEffects(ElementalType::ICE);
+      player.updateEffects(ElementalType::WATER);
+      // Tick after a committed action, before the counter can apply a new burn.
+      tickBurn(*enemy);
+      tickBurn(player);
       enemy->updateEffects(ElementalType::WATER);
       enemy->updateEffects(ElementalType::LIGHTNING);
       // A surviving monster counters. The next monster waits for a new turn.
-      if (enemy->getHealth() > 0) {
+      if (player.getHealth() > 0 && enemy->getHealth() > 0) {
         enemy->counterAttack(player, *action, out);
         enemy->updateEffects(ElementalType::ICE);
       }
@@ -153,9 +196,29 @@ BattleResult RunBattle(Character& player, Room& room, std::istream& input,
       return BattleResult::Defeat;
     }
 
+    const int experienceReward = enemy->getExperienceReward();
+    const bool wasMaxLevel = player.isMaxLevel();
+    const int levelsGained = player.gainExperience(experienceReward);
+
     room.removeDefeatedEnemy();
     out << enemy->getName() << " defeated. Enemies remaining: "
         << room.enemyCount() << ".\n";
+    if (wasMaxLevel) {
+      out << player.getName() << " is already at max level; no XP was gained.\n";
+    } else {
+      out << player.getName() << " gained " << experienceReward << " XP ("
+          << player.getExperiencePoints() << "/"
+          << player.getExperienceForNextLevel() << " toward the next level).\n";
+    }
+    if (levelsGained > 0) {
+      out << "Level up! " << player.getName() << " is now level "
+          << player.getLevel() << ". Health +5, physical attack +5, "
+          << "magic attack +2, skill point +1 per level.\n"
+          << "Skill points available: " << player.getLevelPoint() << ".\n";
+      if (player.isMaxLevel()) {
+        out << "All skills are maxed. This is the maximum level.\n";
+      }
+    }
   }
   return BattleResult::Victory;
 }

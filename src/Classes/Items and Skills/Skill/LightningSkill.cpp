@@ -19,10 +19,13 @@ bool LightningSkill::useSkill(Character& caster, Character& target) const {
 
     int fireDamage = getLevel() == 1 ? 4 : getLevel() == 2 ? 6 : 9;
     int armorReduction = 2 + getLevel() * 2;
+    int fireDuration = getLevel() == 3 ? 2 : 1;
 
-    // Lightning deals its single Fire tick immediately.
+    // Battle ticks Fire right after this skill, so the first burn happens now.
+    addEffect(target, ElementalEffect(ElementalType::FIRE, fireDamage,
+                                      getLevel(), fireDuration));
     addEffect(target, ElementalEffect(ElementalType::LIGHTNING, armorReduction, getLevel(), 2));
     spendMana(caster, getManaCost());
-    target.takeDamage(magicDamage + fireDamage);
+    target.takeDamage(magicDamage);
     return true;
 }

@@ -13,6 +13,7 @@ public:
     explicit Monster(MonsterKind kind);
     Monster(MonsterKind kind, int floorLevel);
     AttackStyle attackStyle() const;
+    int getExperienceReward() const;
     void printBattleIntent(std::ostream& out) const;
     void counterAttack(Character& player, PlayerAction action, std::ostream& out);
 
@@ -21,6 +22,7 @@ private:
     static StartingStats scaledStats(MonsterKind kind, int floorLevel);
     enum class SpecialState { Ready, Chanting, ChargingBreath, BreathSpent };
     MonsterKind kind;
+    int floorLevel;
     SpecialState special;
 };
 

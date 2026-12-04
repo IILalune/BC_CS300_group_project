@@ -35,8 +35,13 @@ class Character {
         bool useSkill(SkillId skill, Character& target);
         int getSkillLevel(SkillId skill) const;
         bool increaseSkillLevel(SkillId skill);
+        void showSkillLevels() const;
         void showSkillLevels(std::ostream& out) const;
         bool addSkillPoints(int points);
+        int getExperiencePoints() const;
+        int getExperienceForNextLevel() const;
+        int gainExperience(int points);
+        bool isMaxLevel() const;
         
         // Inventory actions and affects:
         bool addItem(BaseItem* item);
@@ -92,6 +97,7 @@ class Character {
     /** Field*/
         std::string Name;
         int Level;
+        int experiencePoints;
         int levelPoint;
 
         // Character Stats 
