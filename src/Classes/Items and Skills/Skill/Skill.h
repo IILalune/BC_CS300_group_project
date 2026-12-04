@@ -34,6 +34,7 @@ public:
     int getLevel(SkillId skill) const;
     bool upgrade(SkillId skill);
     bool use(SkillId skill, Character& caster, Character& target) const;
+    bool areAllMaxed() const;
     void showLevels(std::ostream& out) const;
 
 private:

@@ -18,7 +18,8 @@ class Consumable : public BaseItem {
                     int magicAttack = 0,
                     int physicalDefense = 0,
                     int magicDefense = 0,
-                    int heal = 0);
+                    int heal = 0,
+                    int manaRestore = 0);
 
         //More on these in BaseItem.h
         ItemType getItemType() const override;

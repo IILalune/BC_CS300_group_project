@@ -100,17 +100,20 @@ int Character::getExperienceForNextLevel() const {
     if (Level <= 9) {
         return 115 + (Level - 4) * 10;
     }
-    return 165 + (Level - 9) * 15;
+    if (Level <= 11) {
+        return 165 + (Level - 9) * 15;
+    }
+    return 210 + (Level - 12) * 15;
 }
 
 int Character::gainExperience(int points) {
-    if (points <= 0 || points > std::numeric_limits<int>::max() - experiencePoints) {
+    if (isMaxLevel() || points <= 0 || points > std::numeric_limits<int>::max() - experiencePoints) {
         return 0;
     }
 
     experiencePoints += points;
     int levelsGained = 0;
-    while (experiencePoints >= getExperienceForNextLevel()) {
+    while (!isMaxLevel() && experiencePoints >= getExperienceForNextLevel()) {
         experiencePoints -= getExperienceForNextLevel();
         ++Level;
 
@@ -120,9 +123,14 @@ int Character::gainExperience(int points) {
         minPhysicalAttack += 5;
         maxPhysicalAttack += 5;
         magicAttack += 2;
+        ++levelPoint;
         ++levelsGained;
     }
     return levelsGained;
+}
+
+bool Character::isMaxLevel() const {
+    return skills.areAllMaxed();
 }
 
 bool Character::useSkill(SkillId skill, Character& target) {
@@ -194,15 +202,18 @@ bool Character::removeConsumableItem(int inventoryPosition) {
 }
 
 bool Character::useConsumableItem(int inventoryPosition) {
-    if (Health <= 0 || Health >= maxHealth || inventoryPosition < 1 ||
+    if (Health <= 0 || inventoryPosition < 1 ||
         inventoryPosition > getConsumableItemCount()) {
         return false;
     }
     BaseItem* item = getConsumableItem(inventoryPosition);
     if (!item || item->getItemType() != ItemType::Consumable ||
-        !item->isUsable() || item->getHeal() <= 0) {
+        !item->isUsable()) {
         return false;
     }
+    const bool canHeal = item->getHeal() > 0 && Health < maxHealth;
+    const bool canRestoreMana = item->getManaRestore() > 0 && Mana < maxMana;
+    if (!canHeal && !canRestoreMana) return false;
     item->useItem(*this);
     return removeConsumableItem(inventoryPosition);
 }

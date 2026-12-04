@@ -47,7 +47,7 @@ bool drinkPotion(Character& player, std::istream& input, std::ostream& out) {
   for (int slot = 1; slot <= count; ++slot) {
     const BaseItem* item = player.getConsumableItem(slot);
     out << "  " << slot << ". " << item->getItemName()
-        << " (heals " << item->getHeal() << " HP)\n";
+        << " (" << item->getHeal() << " HP, " << item->getManaRestore() << " MP)\n";
   }
   out << "Drink which potion? Enter a slot, or b to go back: " << std::flush;
   std::string choice;
@@ -61,18 +61,15 @@ bool drinkPotion(Character& player, std::istream& input, std::ostream& out) {
     out << "Invalid potion slot. Back to battle.\n";
     return false;
   }
-  const int before = player.getHealth();
-  if (before >= player.getMaxHealth()) {
-    out << "HP is full. Potion kept.\n";
-    return false;
-  }
+  const int beforeHP = player.getHealth();
+  const int beforeMP = player.getMana();
   const std::string name = player.getConsumableItem(slot)->getItemName();
   if (!player.useConsumableItem(slot)) {
     out << "Cannot use " << name << ".\n";
     return false;
   }
-  out << player.getName() << " used " << name << " (HP " << before << " -> "
-      << player.getHealth() << ").\n";
+  out << player.getName() << " used " << name << " (HP " << beforeHP << " -> "
+      << player.getHealth() << ", MP " << beforeMP << " -> " << player.getMana() << ").\n";
   return true;
 }
 
@@ -200,18 +197,27 @@ BattleResult RunBattle(Character& player, Room& room, std::istream& input,
     }
 
     const int experienceReward = enemy->getExperienceReward();
+    const bool wasMaxLevel = player.isMaxLevel();
     const int levelsGained = player.gainExperience(experienceReward);
 
     room.removeDefeatedEnemy();
     out << enemy->getName() << " defeated. Enemies remaining: "
         << room.enemyCount() << ".\n";
-    out << player.getName() << " gained " << experienceReward << " XP ("
-        << player.getExperiencePoints() << "/"
-        << player.getExperienceForNextLevel() << " toward the next level).\n";
+    if (wasMaxLevel) {
+      out << player.getName() << " is already at max level; no XP was gained.\n";
+    } else {
+      out << player.getName() << " gained " << experienceReward << " XP ("
+          << player.getExperiencePoints() << "/"
+          << player.getExperienceForNextLevel() << " toward the next level).\n";
+    }
     if (levelsGained > 0) {
       out << "Level up! " << player.getName() << " is now level "
           << player.getLevel() << ". Health +5, physical attack +5, "
-          << "magic attack +2 per level.\n";
+          << "magic attack +2, skill point +1 per level.\n"
+          << "Skill points available: " << player.getLevelPoint() << ".\n";
+      if (player.isMaxLevel()) {
+        out << "All skills are maxed. This is the maximum level.\n";
+      }
     }
   }
   return BattleResult::Victory;
