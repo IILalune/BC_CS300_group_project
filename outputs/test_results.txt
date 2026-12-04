@@ -1,0 +1,280 @@
+Running main() from /home/jason/cs300/BC_CS300_group_project/build/_deps/googletest-src/googletest/src/gtest_main.cc
+[==========] Running 84 tests from 19 test suites.
+[----------] Global test environment set-up.
+[----------] 9 tests from ArrayQueueTest
+[ RUN      ] ArrayQueueTest.NewQueueIsEmpty
+[       OK ] ArrayQueueTest.NewQueueIsEmpty (0 ms)
+[ RUN      ] ArrayQueueTest.EnqueueAndDequeueUseFirstInFirstOutOrder
+[       OK ] ArrayQueueTest.EnqueueAndDequeueUseFirstInFirstOutOrder (0 ms)
+[ RUN      ] ArrayQueueTest.PeekDoesNotRemoveTheFrontItem
+[       OK ] ArrayQueueTest.PeekDoesNotRemoveTheFrontItem (0 ms)
+[ RUN      ] ArrayQueueTest.PeekOnEmptyQueueThrows
+[       OK ] ArrayQueueTest.PeekOnEmptyQueueThrows (0 ms)
+[ RUN      ] ArrayQueueTest.RemovingAnItemReleasesTheQueuesOwnership
+[       OK ] ArrayQueueTest.RemovingAnItemReleasesTheQueuesOwnership (0 ms)
+[ RUN      ] ArrayQueueTest.DequeueOnEmptyQueueThrows
+[       OK ] ArrayQueueTest.DequeueOnEmptyQueueThrows (0 ms)
+[ RUN      ] ArrayQueueTest.ClearRemovesAllItems
+[       OK ] ArrayQueueTest.ClearRemovesAllItems (0 ms)
+[ RUN      ] ArrayQueueTest.KeepsOrderWhenItWrapsAround
+[       OK ] ArrayQueueTest.KeepsOrderWhenItWrapsAround (0 ms)
+[ RUN      ] ArrayQueueTest.GrowsWhileWrapped
+[       OK ] ArrayQueueTest.GrowsWhileWrapped (0 ms)
+[----------] 9 tests from ArrayQueueTest (0 ms total)
+
+[----------] 7 tests from BaseItemTest
+[ RUN      ] BaseItemTest.ConstructorStoresEveryValue
+[       OK ] BaseItemTest.ConstructorStoresEveryValue (0 ms)
+[ RUN      ] BaseItemTest.OmittedStatsDefaultToZero
+[       OK ] BaseItemTest.OmittedStatsDefaultToZero (0 ms)
+[ RUN      ] BaseItemTest.DefaultItemIsNeitherEquipableNorUsable
+[       OK ] BaseItemTest.DefaultItemIsNeitherEquipableNorUsable (0 ms)
+[ RUN      ] BaseItemTest.DescriptionWithNoStatsIsJustTheName
+[       OK ] BaseItemTest.DescriptionWithNoStatsIsJustTheName (0 ms)
+[ RUN      ] BaseItemTest.DescriptionListsEveryNonZeroStatInOrder
+[       OK ] BaseItemTest.DescriptionListsEveryNonZeroStatInOrder (0 ms)
+[ RUN      ] BaseItemTest.DescriptionSkipsZeroStats
+[       OK ] BaseItemTest.DescriptionSkipsZeroStats (0 ms)
+[ RUN      ] BaseItemTest.DescriptionIncludesNegativeStats
+[       OK ] BaseItemTest.DescriptionIncludesNegativeStats (0 ms)
+[----------] 7 tests from BaseItemTest (0 ms total)
+
+[----------] 1 test from WeaponTest
+[ RUN      ] WeaponTest.OverridesTypeAndEquipable
+[       OK ] WeaponTest.OverridesTypeAndEquipable (0 ms)
+[----------] 1 test from WeaponTest (0 ms total)
+
+[----------] 1 test from ArmorTest
+[ RUN      ] ArmorTest.OverridesTypeAndEquipable
+[       OK ] ArmorTest.OverridesTypeAndEquipable (0 ms)
+[----------] 1 test from ArmorTest (0 ms total)
+
+[----------] 1 test from BootsTest
+[ RUN      ] BootsTest.OverridesTypeAndEquipable
+[       OK ] BootsTest.OverridesTypeAndEquipable (0 ms)
+[----------] 1 test from BootsTest (0 ms total)
+
+[----------] 1 test from CharmTest
+[ RUN      ] CharmTest.OverridesTypeAndEquipable
+[       OK ] CharmTest.OverridesTypeAndEquipable (0 ms)
+[----------] 1 test from CharmTest (0 ms total)
+
+[----------] 1 test from ConsumableTest
+[ RUN      ] ConsumableTest.OverridesTypeAndUsable
+[       OK ] ConsumableTest.OverridesTypeAndUsable (0 ms)
+[----------] 1 test from ConsumableTest (0 ms total)
+
+[----------] 15 tests from BattleTest
+[ RUN      ] BattleTest.SafeRoomsHaveNoEnemiesAndDoNotConsumeAnAttack
+[       OK ] BattleTest.SafeRoomsHaveNoEnemiesAndDoNotConsumeAnAttack (0 ms)
+[ RUN      ] BattleTest.BossLocksExitsUntilVictoryAndDoesNotRespawn
+[       OK ] BattleTest.BossLocksExitsUntilVictoryAndDoesNotRespawn (0 ms)
+[ RUN      ] BattleTest.InvalidInputAndEndOfStreamPreserveTheEncounter
+[       OK ] BattleTest.InvalidInputAndEndOfStreamPreserveTheEncounter (0 ms)
+[ RUN      ] BattleTest.EnemyOverkillEndsTheFightWhileTheOpponentRemains
+[       OK ] BattleTest.EnemyOverkillEndsTheFightWhileTheOpponentRemains (0 ms)
+[ RUN      ] BattleTest.NormalRoomFightsOneQueuedEnemyAtATime
+[       OK ] BattleTest.NormalRoomFightsOneQueuedEnemyAtATime (0 ms)
+[ RUN      ] BattleTest.PhysicalAttackKillsEachNormalOpponentBeforeItCanCounter
+[       OK ] BattleTest.PhysicalAttackKillsEachNormalOpponentBeforeItCanCounter (0 ms)
+[ RUN      ] BattleTest.GeneratedFloorStartsSafeAndSpawnsOnTravelToACombatRoom
+[       OK ] BattleTest.GeneratedFloorStartsSafeAndSpawnsOnTravelToACombatRoom (0 ms)
+[ RUN      ] BattleTest.FloorScalingUsesBaseStatsAndRoundsToNearest
+[       OK ] BattleTest.FloorScalingUsesBaseStatsAndRoundsToNearest (0 ms)
+[ RUN      ] BattleTest.ShamanChantCanBeInterruptedAndAlternatesWithAnOrdinarySpell
+[       OK ] BattleTest.ShamanChantCanBeInterruptedAndAlternatesWithAnOrdinarySpell (0 ms)
+[ RUN      ] BattleTest.OrdinaryMonstersCastOnceAtOneThirdOfTheirScaledMaxHealth
+[       OK ] BattleTest.OrdinaryMonstersCastOnceAtOneThirdOfTheirScaledMaxHealth (0 ms)
+[ RUN      ] BattleTest.LowHealthShamanFinishesItsAnnouncedChantThenCastsWaterExactlyOnce
+[       OK ] BattleTest.LowHealthShamanFinishesItsAnnouncedChantThenCastsWaterExactlyOnce (0 ms)
+[ RUN      ] BattleTest.DragonBreathWaitsThroughFreeActionsAndCanBeWeakenedOnlyWhileCharging
+[       OK ] BattleTest.DragonBreathWaitsThroughFreeActionsAndCanBeWeakenedOnlyWhileCharging (0 ms)
+[ RUN      ] BattleTest.DragonBurnLastsThreeActionsAcrossRoomsAndDoesNotTickDuringTravel
+[       OK ] BattleTest.DragonBurnLastsThreeActionsAcrossRoomsAndDoesNotTickDuringTravel (0 ms)
+[ RUN      ] BattleTest.LethalBurnEndsCombatBeforeCounterattackOrVictoryRewards
+[       OK ] BattleTest.LethalBurnEndsCombatBeforeCounterattackOrVictoryRewards (0 ms)
+[ RUN      ] BattleTest.DefeatingAChargingDragonPreventsItsBreath
+[       OK ] BattleTest.DefeatingAChargingDragonPreventsItsBreath (0 ms)
+[----------] 15 tests from BattleTest (1 ms total)
+
+[----------] 6 tests from ExplorationTest
+[ RUN      ] ExplorationTest.RoutesListConnectedRooms
+Routes from #1
+  #2 - Vault
+Room #1 - Entrance. Safe entrance.
+Routes from #1
+  #2 - Vault
+[       OK ] ExplorationTest.RoutesListConnectedRooms (0 ms)
+[ RUN      ] ExplorationTest.GoAndBackMoveBetweenRooms
+Entered room #2.
+Room #2 - Vault. Treasure chest sealed.
+A treasure chest sits here. Enter o to open it.
+Routes from #2
+  #1 - Entrance
+Re-entered room #1.
+Room #1 - Entrance. Safe entrance.
+Routes from #1
+  #2 - Vault
+[       OK ] ExplorationTest.GoAndBackMoveBetweenRooms (0 ms)
+[ RUN      ] ExplorationTest.ImpossibleMovesStayPut
+Cannot travel to #5 from here.
+No previous room to return to.
+Routes from #1
+  #2 - Vault
+[       OK ] ExplorationTest.ImpossibleMovesStayPut (0 ms)
+[ RUN      ] ExplorationTest.OpeningTheChestGivesLootOnce
+Entered room #2.
+Room #2 - Vault. Treasure chest sealed.
+A treasure chest sits here. Enter o to open it.
+Room #2 cleared. Treasure chest opened.
+Room #2 dropped: Health Potion.
+Room #2 dropped: Battle Axe.
+Room #2: Health Potion added to consumable bag.
+Room #2: Battle Axe added to gear bag.
+Treasure already opened.
+[       OK ] ExplorationTest.OpeningTheChestGivesLootOnce (0 ms)
+[ RUN      ] ExplorationTest.NothingToOpenOrTakeAtTheEntrance
+There is no treasure chest here.
+Room #1 has no loot to collect.
+[       OK ] ExplorationTest.NothingToOpenOrTakeAtTheEntrance (0 ms)
+[ RUN      ] ExplorationTest.StairsAreOptionalAndKeepTheHeroWhenReplacingTheFloor
+The stairs are in the boss room. Defeat the dragon to unlock them.
+The stairs are in the boss room. Defeat the dragon to unlock them.
+
+-- Battle! --
+
+The dragon is slain! Stairs unlocked. Enter n here to descend and leave this floor behind, or finish to end the adventure in victory. You can still explore this floor.
+The stairs are in the boss room. Defeat the dragon to unlock them.
+Stairs unlocked. Enter n here to descend and leave this floor behind, or finish to end the adventure in victory. You can still explore this floor.
+Bob leaves the dungeon victorious.
+The stairs are in the boss room. Defeat the dragon to unlock them.
+[       OK ] ExplorationTest.StairsAreOptionalAndKeepTheHeroWhenReplacingTheFloor (0 ms)
+[----------] 6 tests from ExplorationTest (0 ms total)
+
+[----------] 3 tests from FloorGenerationTest
+[ RUN      ] FloorGenerationTest.SeededLayoutsHaveConnectedMainAndSideRoutesWithTreasureAnywhere
+[       OK ] FloorGenerationTest.SeededLayoutsHaveConnectedMainAndSideRoutesWithTreasureAnywhere (8 ms)
+[ RUN      ] FloorGenerationTest.SuccessiveFloorsGrowHaveStrongerBossesAndStartWithFreshHistory
+[       OK ] FloorGenerationTest.SuccessiveFloorsGrowHaveStrongerBossesAndStartWithFreshHistory (6 ms)
+[ RUN      ] FloorGenerationTest.ReplayingTheSameSeedAndMovesRecreatesEveryFloor
+[       OK ] FloorGenerationTest.ReplayingTheSameSeedAndMovesRecreatesEveryFloor (1 ms)
+[----------] 3 tests from FloorGenerationTest (17 ms total)
+
+[----------] 4 tests from LinkedTreeTest
+[ RUN      ] LinkedTreeTest.NewTreeIsEmpty
+[       OK ] LinkedTreeTest.NewTreeIsEmpty (0 ms)
+[ RUN      ] LinkedTreeTest.SetRootStartsTheTree
+[       OK ] LinkedTreeTest.SetRootStartsTheTree (0 ms)
+[ RUN      ] LinkedTreeTest.ClearEmptiesTheTree
+[       OK ] LinkedTreeTest.ClearEmptiesTheTree (0 ms)
+[ RUN      ] LinkedTreeTest.SetRootReplacesTheOldTree
+[       OK ] LinkedTreeTest.SetRootReplacesTheOldTree (0 ms)
+[----------] 4 tests from LinkedTreeTest (0 ms total)
+
+[----------] 8 tests from LootTest
+[ RUN      ] LootTest.NormalVictoryRollsPotionAndGearIndependentlyAndOnlyOnce
+[       OK ] LootTest.NormalVictoryRollsPotionAndGearIndependentlyAndOnlyOnce (55 ms)
+[ RUN      ] LootTest.OpeningAChestAwardsOnceEvenAfterLeavingAndReturning
+[       OK ] LootTest.OpeningAChestAwardsOnceEvenAfterLeavingAndReturning (0 ms)
+[ RUN      ] LootTest.ChestsChooseUniformlyFromEveryRegisteredEquipmentItem
+[       OK ] LootTest.ChestsChooseUniformlyFromEveryRegisteredEquipmentItem (34 ms)
+[ RUN      ] LootTest.EarlyClearAndDefeatDoNotAwardLoot
+[       OK ] LootTest.EarlyClearAndDefeatDoNotAwardLoot (0 ms)
+[ RUN      ] LootTest.FullBagsLeaveBothBossDropsForSeparateRetriesInThatRoom
+[       OK ] LootTest.FullBagsLeaveBothBossDropsForSeparateRetriesInThatRoom (20 ms)
+[ RUN      ] LootTest.UsePotionCapsHealthRemovesOneSlotAndLeavesGearAlone
+[       OK ] LootTest.UsePotionCapsHealthRemovesOneSlotAndLeavesGearAlone (0 ms)
+[ RUN      ] LootTest.DrinkingIsOneTurnAndOnlyTheLivingOpponentAttacks
+[       OK ] LootTest.DrinkingIsOneTurnAndOnlyTheLivingOpponentAttacks (0 ms)
+[ RUN      ] LootTest.FailedInventoryChoicesAndEofAreFreeAndCancelReturnsToCombat
+[       OK ] LootTest.FailedInventoryChoicesAndEofAreFreeAndCancelReturnsToCombat (0 ms)
+[----------] 8 tests from LootTest (110 ms total)
+
+[----------] 3 tests from SkillMenuTest
+[ RUN      ] SkillMenuTest.HelpListsEverySkillItsLevelAndCastingCost
+[       OK ] SkillMenuTest.HelpListsEverySkillItsLevelAndCastingCost (0 ms)
+[ RUN      ] SkillMenuTest.NameLearnsASkillAndRejectedUpgradesPreservePoints
+Fire is now level 1. Skill points remaining: 1.
+Reach hero level 4 before upgrading Fire.
+Water is now level 1. Skill points remaining: 0.
+You need 1 skill point to learn or upgrade Ice.
+[       OK ] SkillMenuTest.NameLearnsASkillAndRejectedUpgradesPreservePoints (0 ms)
+[ RUN      ] SkillMenuTest.AllSixLearnedSkillsCostTheAmountShownWhenCast
+Fire is now level 1. Skill points remaining: 1.
+Air is now level 1. Skill points remaining: 1.
+Earth is now level 1. Skill points remaining: 1.
+Water is now level 1. Skill points remaining: 1.
+Lightning is now level 1. Skill points remaining: 1.
+Ice is now level 1. Skill points remaining: 1.
+[       OK ] SkillMenuTest.AllSixLearnedSkillsCostTheAmountShownWhenCast (0 ms)
+[----------] 3 tests from SkillMenuTest (0 ms total)
+
+[----------] 2 tests from SkillProgressTest
+[ RUN      ] SkillProgressTest.StartsLockedWithTwoPointsAndRejectsEarlyUpgrade
+[       OK ] SkillProgressTest.StartsLockedWithTwoPointsAndRejectsEarlyUpgrade (0 ms)
+[ RUN      ] SkillProgressTest.AwardedPointsRejectInvalidAmounts
+[       OK ] SkillProgressTest.AwardedPointsRejectInvalidAmounts (0 ms)
+[----------] 2 tests from SkillProgressTest (0 ms total)
+
+[----------] 2 tests from ElementalEffectTest
+[ RUN      ] ElementalEffectTest.FireAndAirLevelsHaveExpectedPowerAndDuration
+[       OK ] ElementalEffectTest.FireAndAirLevelsHaveExpectedPowerAndDuration (0 ms)
+[ RUN      ] ElementalEffectTest.AirStacksAndExpiresIndependently
+[       OK ] ElementalEffectTest.AirStacksAndExpiresIndependently (0 ms)
+[----------] 2 tests from ElementalEffectTest (0 ms total)
+
+[----------] 1 test from FireSkillTest
+[ RUN      ] FireSkillTest.StackedBurnsTickDuringBattle
+[       OK ] FireSkillTest.StackedBurnsTickDuringBattle (0 ms)
+[----------] 1 test from FireSkillTest (0 ms total)
+
+[----------] 7 tests from ElementSkillsTest
+[ RUN      ] ElementSkillsTest.EarthUsesMaximumPhysicalAttackAndCostsMana
+[       OK ] ElementSkillsTest.EarthUsesMaximumPhysicalAttackAndCostsMana (0 ms)
+[ RUN      ] ElementSkillsTest.WaterHealsAndTriggersOnlyOnAnotherWaterCast
+[       OK ] ElementSkillsTest.WaterHealsAndTriggersOnlyOnAnotherWaterCast (0 ms)
+[ RUN      ] ElementSkillsTest.LightningTicksOnceAndReducesDefense
+[       OK ] ElementSkillsTest.LightningTicksOnceAndReducesDefense (0 ms)
+[ RUN      ] ElementSkillsTest.IceDamageAndPhysicalDebuffScaleWithLevel
+[       OK ] ElementSkillsTest.IceDamageAndPhysicalDebuffScaleWithLevel (0 ms)
+[ RUN      ] ElementSkillsTest.RejectsInsufficientManaAndDefeatedTarget
+[       OK ] ElementSkillsTest.RejectsInsufficientManaAndDefeatedTarget (0 ms)
+[ RUN      ] ElementSkillsTest.AirBuffAttacksAndSpendsMana
+[       OK ] ElementSkillsTest.AirBuffAttacksAndSpendsMana (0 ms)
+[ RUN      ] ElementSkillsTest.InvalidLevelsAndDamageAreRejected
+[       OK ] ElementSkillsTest.InvalidLevelsAndDamageAreRejected (0 ms)
+[----------] 7 tests from ElementSkillsTest (0 ms total)
+
+[----------] 8 tests from SpellBattleTest
+[ RUN      ] SpellBattleTest.SixLearnedSpellsReportTheirHitsAndSpendExactlyOneTurn
+[       OK ] SpellBattleTest.SixLearnedSpellsReportTheirHitsAndSpendExactlyOneTurn (0 ms)
+[ RUN      ] SpellBattleTest.FailedAndCancelledCastsAreFreeAndAllowAnImmediateRetry
+[       OK ] SpellBattleTest.FailedAndCancelledCastsAreFreeAndAllowAnImmediateRetry (0 ms)
+[ RUN      ] SpellBattleTest.AnEnemyWaterMarkTriggersOnTheNextCastOrExpiresAfterAnAction
+[       OK ] SpellBattleTest.AnEnemyWaterMarkTriggersOnTheNextCastOrExpiresAfterAnAction (0 ms)
+[ RUN      ] SpellBattleTest.EnemyIceReducesOneClawAndThenExpires
+[       OK ] SpellBattleTest.EnemyIceReducesOneClawAndThenExpires (0 ms)
+[ RUN      ] SpellBattleTest.WispIceWeakensTheNextPlayerAttackAndFreeInputsPreserveIt
+[       OK ] SpellBattleTest.WispIceWeakensTheNextPlayerAttackAndFreeInputsPreserveIt (0 ms)
+[ RUN      ] SpellBattleTest.ShamanWaterMarksAgeOnlyOnSubsequentCommittedPlayerActions
+[       OK ] SpellBattleTest.ShamanWaterMarksAgeOnlyOnSubsequentCommittedPlayerActions (0 ms)
+[ RUN      ] SpellBattleTest.ASpellThatDealsPhysicalDamageAlsoWeakensTheChargedBreath
+[       OK ] SpellBattleTest.ASpellThatDealsPhysicalDamageAlsoWeakensTheChargedBreath (0 ms)
+[ RUN      ] SpellBattleTest.LethalSpellFinishesBeforeTheDragonCountersOrReadsTheNextAction
+[       OK ] SpellBattleTest.LethalSpellFinishesBeforeTheDragonCountersOrReadsTheNextAction (0 ms)
+[----------] 8 tests from SpellBattleTest (0 ms total)
+
+[----------] 4 tests from TreeNodeTest
+[ RUN      ] TreeNodeTest.NewNodeHasItsItemAndNoChildren
+[       OK ] TreeNodeTest.NewNodeHasItsItemAndNoChildren (0 ms)
+[ RUN      ] TreeNodeTest.ChildrenKeepTheOrderAdded
+[       OK ] TreeNodeTest.ChildrenKeepTheOrderAdded (0 ms)
+[ RUN      ] TreeNodeTest.GetChildOutOfRangeReturnsNull
+[       OK ] TreeNodeTest.GetChildOutOfRangeReturnsNull (0 ms)
+[ RUN      ] TreeNodeTest.ChildrenCanHaveChildren
+[       OK ] TreeNodeTest.ChildrenCanHaveChildren (0 ms)
+[----------] 4 tests from TreeNodeTest (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 84 tests from 19 test suites ran. (129 ms total)
+[  PASSED  ] 84 tests.
