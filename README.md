@@ -3,8 +3,8 @@ This project is a text based dungeon crawler, which takes input from the user an
 translates it into actions for the player. Each floor is randomly generated, and 
 upon entering rooms you will encounter enemies you must fight to make it to the end.
 
-# Project Name and Member Names
-Dungeon Text Game
+# A VERY BORING RPG - The game.
+               by 
 Junxuan Chen, Paul Hoang, Jason Kendall
 
 # Installing from a fresh machine:
